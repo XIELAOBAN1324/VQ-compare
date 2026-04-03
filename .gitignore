@@ -1,0 +1,8 @@
+.vscode/
+__pycache__/
+*.pyc
+.codex
+data/
+outputs/
+*.pt
+*.ckpt

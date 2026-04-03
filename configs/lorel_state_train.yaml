@@ -1,0 +1,36 @@
+experiment_name: lorel_state_vq
+seed: 0
+output_root: outputs
+
+dataset:
+  data_path: data/lorel/lorel_state.npz
+  horizon: 5
+  test_size: 805
+  split_seed: 0
+  normalize_states: false
+
+loader:
+  batch_size: 512
+  num_workers: 4
+  pin_memory: true
+
+model:
+  state_dim: 15
+  action_dim: 5
+  hidden_size: 128
+  option_dim: 16
+  codebook_dim: 16
+  num_codes: 20
+
+optimizer:
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+
+loss:
+  commitment_weight: 0.25
+  codebook_weight: 1.0
+
+training:
+  epochs: 30
+  eval_every: 1
+  grad_clip_norm: 1.0
