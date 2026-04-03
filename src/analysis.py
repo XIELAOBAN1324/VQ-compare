@@ -70,7 +70,7 @@ def collect_code_assignments(
     collected = []
 
     for batch_index, batch in enumerate(dataloader, start=1):
-        states, actions, mask = move_batch_to_device(batch, device)
+        _, states, actions, mask = move_batch_to_device(batch, device)
         indices = model.encode_to_indices(states, actions, mask)
         collected.append(indices.detach().cpu().numpy())
         if max_batches is not None and batch_index >= max_batches:

@@ -21,10 +21,15 @@ model:
   option_dim: 32
   codebook_dim: 32
   num_codes: 20
+  use_language: true
+  lm_model_name: distilbert-base-uncased
+  train_lm: false
+  local_files_only: true
+  language_loss_type: clip
 
 loss:
   commitment_weight: 1.0
-  codebook_weight: 1.0
+  language_weight: 1.0
 
 analysis:
   output_dirname: analysis

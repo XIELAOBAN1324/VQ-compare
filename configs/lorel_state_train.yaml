@@ -21,6 +21,11 @@ model:
   option_dim: 16
   codebook_dim: 16
   num_codes: 20
+  use_language: true
+  lm_model_name: distilbert-base-uncased
+  train_lm: false
+  local_files_only: true
+  language_loss_type: clip
 
 optimizer:
   lr: 1.0e-4
@@ -28,7 +33,7 @@ optimizer:
 
 loss:
   commitment_weight: 0.25
-  codebook_weight: 1.0
+  language_weight: 0.5
 
 training:
   epochs: 30

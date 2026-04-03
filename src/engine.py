@@ -10,8 +10,8 @@ from src.model import VQCodebookModel
 
 
 def move_batch_to_device(batch, device: torch.device):
-    states, actions, mask = batch
-    return states.to(device), actions.to(device), mask.to(device)
+    langs, states, actions, mask = batch
+    return list(langs), states.to(device), actions.to(device), mask.to(device)
 
 
 def compute_losses(
@@ -19,22 +19,24 @@ def compute_losses(
     batch,
     loss_cfg: Dict[str, float],
 ):
-    states, actions, mask = batch
-    outputs = model(states, actions, mask)
+    langs, states, actions, mask = batch
+    outputs = model(langs, states, actions, mask)
     recon_loss = model.reconstruction_loss(outputs["action_recon"], actions, mask)
-    total_loss = (
-        recon_loss
-        + loss_cfg["commitment_weight"] * outputs["commitment_loss"]
-        + loss_cfg["codebook_weight"] * outputs["codebook_loss"]
-    )
-    return outputs, {
+    commitment_loss = outputs["commitment_loss"]
+    language_loss = model.language_loss(outputs)
+    total_loss = recon_loss + loss_cfg["commitment_weight"] * commitment_loss
+    total_loss = total_loss + loss_cfg.get("language_weight", 0.0) * language_loss
+
+    losses = {
         "loss": total_loss,
         "recon_loss": recon_loss,
-        "commitment_loss": outputs["commitment_loss"],
-        "codebook_loss": outputs["codebook_loss"],
+        "commitment_loss": commitment_loss,
         "perplexity": outputs["perplexity"],
         "code_usage": outputs["code_usage"],
     }
+    if model.use_language:
+        losses["language_loss"] = language_loss
+    return outputs, losses
 
 
 def run_epoch(
@@ -64,7 +66,10 @@ def run_epoch(
                     torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip_norm)
                 optimizer.step()
 
-            for key in ("loss", "recon_loss", "commitment_loss", "codebook_loss", "perplexity"):
+            metric_keys = ("loss", "recon_loss", "commitment_loss", "perplexity", "language_loss")
+            for key in metric_keys:
+                if key not in losses:
+                    continue
                 aggregates[key].append(losses[key].detach().item())
 
             usage = losses["code_usage"].detach().cpu().numpy()

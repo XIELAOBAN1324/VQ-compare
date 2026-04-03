@@ -77,6 +77,7 @@ def main() -> None:
     print(f"Saving outputs to {run_dir}")
     print(f"Train split: {train_dataset.split_summary()}")
     print(f"Test split: {test_dataset.split_summary()}")
+    print(f"Unique train instructions: {train_dataset.split_summary()['num_unique_langs']}")
 
     for epoch in range(1, config["training"]["epochs"] + 1):
         train_metrics = run_epoch(
@@ -113,6 +114,8 @@ def main() -> None:
         message = [f"epoch={epoch}"]
         message.append(f"train_recon={train_metrics['recon_loss']:.6f}")
         message.append(f"train_perplexity={train_metrics['perplexity']:.3f}")
+        if "language_loss" in train_metrics:
+            message.append(f"train_lang={train_metrics['language_loss']:.4f}")
         if "test" in metrics:
             message.append(f"test_recon={metrics['test']['recon_loss']:.6f}")
             message.append(f"active_codes={metrics['test']['active_codes']}")

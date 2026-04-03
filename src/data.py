@@ -145,8 +145,8 @@ class LorelStateChunkDataset(Dataset):
     def __len__(self) -> int:
         return len(self.states)
 
-    def __getitem__(self, index: int) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        return self.states[index], self.actions[index], self.mask[index]
+    def __getitem__(self, index: int) -> Tuple[str, torch.Tensor, torch.Tensor, torch.Tensor]:
+        return self.chunk_langs[index], self.states[index], self.actions[index], self.mask[index]
 
     def split_summary(self) -> Dict[str, int]:
         return {
