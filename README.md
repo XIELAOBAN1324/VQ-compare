@@ -56,6 +56,22 @@ FSQ 目前作为 old path 内的新 quantizer baseline 接入。也就是说，F
 - `language_loss_type=clip`
 - `language_weight=0.1`
 
+## 核心结果
+
+下表给出当前最关键的三条对照线：
+
+- `VQ-VAE`：最开始的结构 baseline，对应 `outputs/lorel_state_vq_current_baseline/20260404-003111`
+- `EMA-VQ`：当前最佳标准 EMA 主线，对应 `outputs/lorel_state_vq_semantic_stability/20260403-235627`
+- `FSQ`：当前最佳 FSQ 主线，对应 `outputs/lorel_state_oldpath_fsq_budget25_diverse_w005_m000/20260404-164857`
+
+| 版本 | recon_loss | instruction_nmi | instruction_purity | mean_instruction_entropy | mean_offdiag_code_similarity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| VQ-VAE | 0.79203 | 0.14712 | 0.14752 | 0.85827 | 0.82212 |
+| EMA-VQ | 0.78736 | 0.19072 | 0.17298 | 0.83908 | 0.61637 |
+| FSQ | 0.78425 | 0.20854 | 0.18509 | 0.84632 | 0.63675 |
+
+从这张表可以直接看出：FSQ 相比最开始的 `VQ-VAE` baseline 是全面进步；相比当前最佳 `EMA-VQ`，FSQ 在 `recon_loss`、`instruction_nmi`、`instruction_purity` 上更强，而 `EMA-VQ` 在部分语义结构指标上仍有一定优势。
+
 ## 保留内容
 
 - 数据集源文件：`data/lorel/prep_data.pkl`
@@ -116,6 +132,16 @@ FSQ 目前作为 old path 内的新 quantizer baseline 接入。也就是说，F
 - `instruction_purity`
 - `mean_instruction_entropy`
 - `mean_offdiag_code_similarity`
+
+这五个主评价指标的含义是：
+
+- `recon_loss`：动作重建误差，越低越好，表示离散 code 在不丢失控制信息的前提下能否支撑 decoder 复原动作。
+- `instruction_nmi`：instruction 标签与 code 分配之间的归一化互信息，越高越好，表示 code 与语言语义的全局对应关系越强。
+- `instruction_purity`：每个 code 内部 instruction 是否更单一的加权纯度，越高越好，表示单个 code 的语义更集中。
+- `mean_instruction_entropy`：各个 code 内 instruction 分布的平均熵，越低越好，表示每个 code 覆盖的 instruction 更少、更纯。
+- `mean_offdiag_code_similarity`：不同 code 的 instruction 分布两两相似度的平均值，越低越好，表示 code 与 code 之间的语义分工更清晰、重叠更少。
+
+`mean_top_instruction_probability` 仍然会在测试报告中保留，它反映每个 code 的主导 instruction 占比；但在 README 的主表里，我们优先展示上面这五个更核心的比较指标。
 
 ## 当前配置
 
