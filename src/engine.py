@@ -22,20 +22,32 @@ def compute_losses(
     langs, states, actions, mask = batch
     outputs = model(langs, states, actions, mask)
     recon_loss = model.reconstruction_loss(outputs["action_recon"], actions, mask)
-    commitment_loss = outputs["commitment_loss"]
+    quantizer_aux_loss = outputs["quantizer_aux_loss"]
     language_loss = model.language_loss(outputs)
-    total_loss = recon_loss + loss_cfg["commitment_weight"] * commitment_loss
+    codebook_diversity_weight = loss_cfg.get("codebook_diversity_weight", 0.0)
+    codebook_diversity_loss = torch.zeros((), device=recon_loss.device)
+    if codebook_diversity_weight > 0:
+        codebook_diversity_loss = model.codebook_diversity_loss(
+            loss_type=loss_cfg.get("codebook_diversity_type", "cosine_margin"),
+            margin=loss_cfg.get("codebook_diversity_margin", 0.0),
+        )
+    quantizer_aux_weight = loss_cfg.get("quantizer_aux_weight", loss_cfg.get("commitment_weight", 1.0))
+    total_loss = recon_loss + quantizer_aux_weight * quantizer_aux_loss
     total_loss = total_loss + loss_cfg.get("language_weight", 0.0) * language_loss
+    total_loss = total_loss + codebook_diversity_weight * codebook_diversity_loss
 
     losses = {
         "loss": total_loss,
         "recon_loss": recon_loss,
-        "commitment_loss": commitment_loss,
+        "quantizer_aux_loss": quantizer_aux_loss,
+        "commitment_loss": quantizer_aux_loss,
         "perplexity": outputs["perplexity"],
         "code_usage": outputs["code_usage"],
     }
     if model.use_language:
         losses["language_loss"] = language_loss
+    if codebook_diversity_weight > 0:
+        losses["codebook_diversity_loss"] = codebook_diversity_loss
     return outputs, losses
 
 
@@ -66,7 +78,15 @@ def run_epoch(
                     torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip_norm)
                 optimizer.step()
 
-            metric_keys = ("loss", "recon_loss", "commitment_loss", "perplexity", "language_loss")
+            metric_keys = (
+                "loss",
+                "recon_loss",
+                "quantizer_aux_loss",
+                "commitment_loss",
+                "perplexity",
+                "language_loss",
+                "codebook_diversity_loss",
+            )
             for key in metric_keys:
                 if key not in losses:
                     continue
@@ -97,6 +117,7 @@ def checkpoint_payload(
         "model_state_dict": model.state_dict(),
         "config": config,
         "metrics": metrics,
+        "model_metadata": model.model_metadata(),
         "normalization": {
             "state_mean": train_dataset.state_mean,
             "state_std": train_dataset.state_std,

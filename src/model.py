@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, Sequence
+from typing import Any, Dict, Sequence
 
 import torch
 import torch.nn.functional as F
@@ -195,14 +195,21 @@ class VQCodebookModel(nn.Module):
         action_dim: int,
         hidden_size: int,
         option_dim: int,
-        codebook_dim: int,
-        num_codes: int,
-        vq_variant: str = "standard",
+        codebook_dim: int | None = None,
+        num_codes: int | None = None,
+        model_family: str = "old_path",
+        quantizer_family: str | None = None,
+        vq_variant: str | None = "standard",
         vq_decay: float = 0.99,
         vq_layernorm_after_project_in: bool = False,
         vq_use_adapter: bool = False,
         vq_adapter_hidden_mult: float = 2.0,
         vq_adapter_residual_scale: float = 0.35,
+        fsq_levels: Sequence[int] | None = None,
+        fsq_num_codebooks: int = 1,
+        fsq_preserve_symmetry: bool = False,
+        fsq_projection_has_bias: bool = True,
+        fsq_noise_dropout: float = 0.0,
         use_language: bool = True,
         lm_model_name: str = "distilbert-base-uncased",
         train_lm: bool = False,
@@ -210,6 +217,11 @@ class VQCodebookModel(nn.Module):
         language_loss_type: str = "clip",
     ) -> None:
         super().__init__()
+        self.model_family = model_family.lower()
+        if self.model_family != "old_path":
+            raise ValueError(f"Unsupported model_family: {model_family}")
+
+        selected_quantizer = (quantizer_family or vq_variant or "standard").lower()
         self.encoder = SequenceEncoder(
             state_dim=state_dim,
             action_dim=action_dim,
@@ -217,7 +229,7 @@ class VQCodebookModel(nn.Module):
             option_dim=option_dim,
         )
         self.quantizer = build_quantizer(
-            variant=vq_variant,
+            variant=selected_quantizer,
             dim=option_dim,
             codebook_dim=codebook_dim,
             num_codes=num_codes,
@@ -226,7 +238,14 @@ class VQCodebookModel(nn.Module):
             use_adapter=vq_use_adapter,
             adapter_hidden_mult=vq_adapter_hidden_mult,
             adapter_residual_scale=vq_adapter_residual_scale,
+            fsq_levels=fsq_levels,
+            fsq_num_codebooks=fsq_num_codebooks,
+            fsq_preserve_symmetry=fsq_preserve_symmetry,
+            fsq_projection_has_bias=fsq_projection_has_bias,
+            fsq_noise_dropout=fsq_noise_dropout,
         )
+        self.quantizer_family = self.quantizer.variant
+        self.effective_num_codes = int(self.quantizer.num_codes)
         self.decoder = MLPSubsequenceDecoder(
             state_dim=state_dim,
             action_dim=action_dim,
@@ -300,6 +319,44 @@ class VQCodebookModel(nn.Module):
         language_targets = self.lm(unique_langs, grouped_options.device)
         language_preds = self.language_head(grouped_options)
         return self.language_head.loss(language_preds, language_targets)
+
+    def model_metadata(self) -> Dict[str, Any]:
+        metadata: Dict[str, Any] = {
+            "model_family": self.model_family,
+            "quantizer_family": self.quantizer_family,
+            "effective_num_codes": self.effective_num_codes,
+        }
+        if hasattr(self.quantizer, "levels"):
+            metadata["fsq_levels"] = list(getattr(self.quantizer, "levels"))
+        return metadata
+
+    def codebook_diversity_loss(
+        self,
+        loss_type: str = "cosine_margin",
+        margin: float = 0.0,
+    ) -> torch.Tensor:
+        if self.effective_num_codes <= 1:
+            return torch.zeros((), device=next(self.parameters()).device)
+
+        indices = torch.arange(self.effective_num_codes, device=next(self.parameters()).device)
+        code_vectors = self.quantizer.lookup(indices)
+        if code_vectors.ndim != 2:
+            code_vectors = code_vectors.reshape(self.effective_num_codes, -1)
+
+        normalized = F.normalize(code_vectors, dim=-1)
+        cosine = normalized @ normalized.t()
+        offdiag_mask = ~torch.eye(self.effective_num_codes, dtype=torch.bool, device=cosine.device)
+        offdiag = cosine[offdiag_mask]
+
+        loss_type = loss_type.lower()
+        if loss_type == "cosine_squared":
+            return offdiag.pow(2).mean()
+        if loss_type == "positive_cosine":
+            return offdiag.clamp(min=0).mean()
+        if loss_type == "cosine_margin":
+            return F.relu(offdiag - margin).pow(2).mean()
+
+        raise ValueError(f"Unsupported codebook diversity loss type: {loss_type}")
 
     @torch.no_grad()
     def encode_to_indices(

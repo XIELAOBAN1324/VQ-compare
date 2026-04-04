@@ -1,0 +1,45 @@
+experiment_name: lorel_state_oldpath_fsq_budget25_diverse_w005_m000_seed1
+seed: 1
+output_root: outputs
+
+dataset:
+  data_path: data/lorel/lorel_state.npz
+  horizon: 5
+  test_size: 805
+  split_seed: 0
+  normalize_states: false
+
+loader:
+  batch_size: 512
+  num_workers: 4
+  pin_memory: true
+
+model:
+  model_family: old_path
+  quantizer_family: fsq
+  state_dim: 15
+  action_dim: 5
+  hidden_size: 128
+  option_dim: 32
+  fsq_levels: [5, 5]
+  use_language: true
+  lm_model_name: distilbert-base-uncased
+  train_lm: false
+  local_files_only: true
+  language_loss_type: clip
+
+optimizer:
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+
+loss:
+  quantizer_aux_weight: 0.0
+  language_weight: 0.1
+  codebook_diversity_weight: 0.05
+  codebook_diversity_type: cosine_margin
+  codebook_diversity_margin: 0.0
+
+training:
+  epochs: 40
+  eval_every: 1
+  grad_clip_norm: 1.0

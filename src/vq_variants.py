@@ -1,18 +1,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict
+from math import prod
+from typing import Dict, Sequence
 
 import torch
 from torch import nn
-from vector_quantize_pytorch import VectorQuantize
+from vector_quantize_pytorch import FSQ, VectorQuantize
 
 
 @dataclass
 class QuantizerOutput:
     quantized: torch.Tensor
     indices: torch.Tensor
-    commitment_loss: torch.Tensor
+    quantizer_aux_loss: torch.Tensor
     perplexity: torch.Tensor
     code_usage: torch.Tensor
 
@@ -20,13 +21,30 @@ class QuantizerOutput:
         return {
             "quantized": self.quantized,
             "indices": self.indices,
-            "commitment_loss": self.commitment_loss,
+            "quantizer_aux_loss": self.quantizer_aux_loss,
+            "commitment_loss": self.quantizer_aux_loss,
             "perplexity": self.perplexity,
             "code_usage": self.code_usage,
         }
 
 
-class BaseEMAVectorQuantizer(nn.Module):
+def usage_statistics(indices: torch.Tensor, num_codes: int) -> tuple[torch.Tensor, torch.Tensor]:
+    flat_indices = indices.reshape(-1).long()
+    counts = torch.bincount(flat_indices, minlength=num_codes).float()
+    probs = counts / counts.sum().clamp(min=1.0)
+    perplexity = torch.exp(-(probs * (probs + 1e-8).log()).sum())
+    return counts, perplexity
+
+
+class BaseQuantizer(nn.Module):
+    num_codes: int
+    variant: str
+
+    def lookup(self, indices: torch.Tensor) -> torch.Tensor:
+        raise NotImplementedError
+
+
+class BaseEMAVectorQuantizer(BaseQuantizer):
     def __init__(
         self,
         dim: int,
@@ -58,13 +76,12 @@ class BaseEMAVectorQuantizer(nn.Module):
         if self.input_adapter is not None:
             latents = self.input_adapter(latents)
         quantized, indices, commitment_loss = self.vq(latents)
-        counts = torch.bincount(indices, minlength=self.num_codes).float()
-        probs = counts / counts.sum().clamp(min=1.0)
-        perplexity = torch.exp(-(probs * (probs + 1e-8).log()).sum())
+        indices = indices.long()
+        counts, perplexity = usage_statistics(indices, self.num_codes)
         return QuantizerOutput(
             quantized=quantized,
             indices=indices,
-            commitment_loss=commitment_loss,
+            quantizer_aux_loss=commitment_loss,
             perplexity=perplexity,
             code_usage=counts,
         )
@@ -135,11 +152,69 @@ class RotationTrickEMAVectorQuantizer(BaseEMAVectorQuantizer):
         )
 
 
+class FSQQuantizer(BaseQuantizer):
+    def __init__(
+        self,
+        dim: int,
+        levels: Sequence[int],
+        num_codes: int | None = None,
+        num_codebooks: int = 1,
+        preserve_symmetry: bool = False,
+        projection_has_bias: bool = True,
+        noise_dropout: float = 0.0,
+    ) -> None:
+        super().__init__()
+        normalized_levels = tuple(int(level) for level in levels)
+        if not normalized_levels:
+            raise ValueError("FSQ requires a non-empty fsq_levels configuration.")
+        if any(level <= 1 for level in normalized_levels):
+            raise ValueError(f"FSQ levels must all be > 1, got {normalized_levels}.")
+        if num_codebooks != 1:
+            raise ValueError("The current old-path analysis only supports fsq_num_codebooks=1.")
+
+        effective_num_codes = int(prod(normalized_levels))
+        if num_codes is not None and int(num_codes) != effective_num_codes:
+            raise ValueError(
+                f"FSQ levels {normalized_levels} imply {effective_num_codes} codes, "
+                f"but config requested num_codes={num_codes}."
+            )
+
+        self.num_codes = effective_num_codes
+        self.variant = "fsq"
+        self.levels = normalized_levels
+        self.fsq = FSQ(
+            levels=list(normalized_levels),
+            dim=dim,
+            num_codebooks=num_codebooks,
+            preserve_symmetry=preserve_symmetry,
+            projection_has_bias=projection_has_bias,
+            noise_dropout=noise_dropout,
+            return_indices=True,
+        )
+
+    def forward(self, latents: torch.Tensor) -> QuantizerOutput:
+        quantized, indices = self.fsq(latents.unsqueeze(1))
+        quantized = quantized.squeeze(1)
+        indices = indices.squeeze(1).long()
+        counts, perplexity = usage_statistics(indices, self.num_codes)
+        quantizer_aux_loss = torch.zeros((), device=latents.device, dtype=latents.dtype)
+        return QuantizerOutput(
+            quantized=quantized,
+            indices=indices,
+            quantizer_aux_loss=quantizer_aux_loss,
+            perplexity=perplexity,
+            code_usage=counts,
+        )
+
+    def lookup(self, indices: torch.Tensor) -> torch.Tensor:
+        return self.fsq.indices_to_codes(indices.long())
+
+
 def build_quantizer(
     variant: str,
     dim: int,
-    codebook_dim: int,
-    num_codes: int,
+    codebook_dim: int | None = None,
+    num_codes: int | None = None,
     decay: float = 0.99,
     kmeans_init: bool = True,
     commitment_weight: float = 1.0,
@@ -147,7 +222,12 @@ def build_quantizer(
     use_adapter: bool = False,
     adapter_hidden_mult: float = 2.0,
     adapter_residual_scale: float = 0.35,
-) -> BaseEMAVectorQuantizer:
+    fsq_levels: Sequence[int] | None = None,
+    fsq_num_codebooks: int = 1,
+    fsq_preserve_symmetry: bool = False,
+    fsq_projection_has_bias: bool = True,
+    fsq_noise_dropout: float = 0.0,
+) -> BaseQuantizer:
     variant = variant.lower()
     common_kwargs = {
         "dim": dim,
@@ -159,14 +239,30 @@ def build_quantizer(
         "layernorm_after_project_in": layernorm_after_project_in,
     }
 
-    if variant in {"standard", "ema"}:
+    if variant in {"standard", "ema", "ema_vq"}:
+        if codebook_dim is None or num_codes is None:
+            raise ValueError("EMA-VQ quantizers require both codebook_dim and num_codes.")
         return StandardEMAVectorQuantizer(**common_kwargs)
     if variant in {"rotation_trick", "rotation", "rot"}:
+        if codebook_dim is None or num_codes is None:
+            raise ValueError("Rotation-trick quantizers require both codebook_dim and num_codes.")
         return RotationTrickEMAVectorQuantizer(
             **common_kwargs,
             use_adapter=use_adapter,
             adapter_hidden_mult=adapter_hidden_mult,
             adapter_residual_scale=adapter_residual_scale,
+        )
+    if variant in {"fsq", "finite_scalar_quantization"}:
+        if fsq_levels is None:
+            raise ValueError("FSQ quantizers require fsq_levels to be set.")
+        return FSQQuantizer(
+            dim=dim,
+            levels=fsq_levels,
+            num_codes=num_codes,
+            num_codebooks=fsq_num_codebooks,
+            preserve_symmetry=fsq_preserve_symmetry,
+            projection_has_bias=fsq_projection_has_bias,
+            noise_dropout=fsq_noise_dropout,
         )
 
     raise ValueError(f"Unsupported VQ variant: {variant}")

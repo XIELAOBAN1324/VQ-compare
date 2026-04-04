@@ -64,6 +64,8 @@ def main() -> None:
 
     model = VQCodebookModel(**clone_config(config["model"])).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
+    model_metadata = model.model_metadata()
+    effective_num_codes = int(model_metadata["effective_num_codes"])
 
     metrics = run_epoch(
         model=model,
@@ -84,7 +86,7 @@ def main() -> None:
     semantic_summary = summarize_codebook_semantics(
         code_indices=code_indices,
         langs=analysis_metadata["langs"],
-        num_codes=config["model"]["num_codes"],
+        num_codes=effective_num_codes,
         stopwords=analysis_cfg.get("stopwords", []),
         top_k_words=analysis_cfg.get("top_k_words", 24),
         top_k_instructions=analysis_cfg.get("top_k_instructions", 24),
@@ -99,12 +101,13 @@ def main() -> None:
     quality_summary = build_quality_summary(
         reconstruction_metrics=metrics,
         semantic_metrics=semantic_summary["metrics"],
-        num_codes=config["model"]["num_codes"],
+        num_codes=effective_num_codes,
     )
     purity_diagnosis = build_purity_diagnosis(semantic_summary["metrics"])
     analysis_report = {
         "checkpoint": str(Path(args.checkpoint).resolve()),
         "dataset": test_dataset.split_summary(),
+        "model_metadata": model_metadata,
         "semantic_metrics": semantic_summary["metrics"],
         "quality_summary": quality_summary,
         "purity_diagnosis": purity_diagnosis,
@@ -118,6 +121,7 @@ def main() -> None:
         "checkpoint": str(Path(args.checkpoint).resolve()),
         "device": str(device),
         "dataset": test_dataset.split_summary(),
+        "model_metadata": model_metadata,
         "metrics": metrics,
         "semantic_metrics": semantic_summary["metrics"],
         "quality_summary": quality_summary,
@@ -131,6 +135,7 @@ def main() -> None:
     print(f"Checkpoint: {report['checkpoint']}")
     print(f"Device: {report['device']}")
     print(f"Dataset: {report['dataset']}")
+    print(f"Model metadata: {model_metadata}")
     print(f"Metrics: {metrics}")
     print(f"Semantic metrics: {semantic_summary['metrics']}")
     print(f"Quality summary: {quality_summary}")

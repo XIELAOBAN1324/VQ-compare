@@ -67,6 +67,7 @@ def main() -> None:
 
     model_cfg = clone_config(config["model"])
     model = VQCodebookModel(**model_cfg).to(device)
+    model_metadata = model.model_metadata()
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=config["optimizer"]["lr"],
@@ -78,6 +79,7 @@ def main() -> None:
 
     print(f"Running on {device}")
     print(f"Saving outputs to {run_dir}")
+    print(f"Model metadata: {model_metadata}")
     print(f"Train split: {train_dataset.split_summary()}")
     print(f"Test split: {test_dataset.split_summary()}")
     print(f"Unique train instructions: {train_dataset.split_summary()['num_unique_langs']}")
@@ -130,6 +132,9 @@ def main() -> None:
         if "language_loss" in train_metrics:
             message.append(f"train_lang={train_metrics['language_loss']:.4f}")
             message.append(f"lang_w={epoch_loss_cfg.get('language_weight', 0.0):.4f}")
+        if "codebook_diversity_loss" in train_metrics:
+            message.append(f"train_div={train_metrics['codebook_diversity_loss']:.4f}")
+            message.append(f"div_w={epoch_loss_cfg.get('codebook_diversity_weight', 0.0):.4f}")
         if "test" in metrics:
             message.append(f"test_recon={metrics['test']['recon_loss']:.6f}")
             message.append(f"active_codes={metrics['test']['active_codes']}")
