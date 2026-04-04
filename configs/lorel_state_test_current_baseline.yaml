@@ -1,0 +1,48 @@
+experiment_name: lorel_state_vq_current_baseline
+seed: 0
+
+dataset:
+  data_path: data/lorel/lorel_state.npz
+  split: test
+  horizon: 5
+  test_size: 805
+  split_seed: 0
+  normalize_states: false
+
+loader:
+  batch_size: 1024
+  num_workers: 4
+  pin_memory: true
+
+model:
+  state_dim: 15
+  action_dim: 5
+  hidden_size: 128
+  option_dim: 32
+  codebook_dim: 32
+  num_codes: 20
+  vq_variant: standard
+  vq_decay: 0.99
+  use_language: false
+  lm_model_name: distilbert-base-uncased
+  train_lm: false
+  local_files_only: true
+  language_loss_type: cosine
+
+loss:
+  commitment_weight: 1.0
+  language_weight: 0.0
+
+analysis:
+  output_dirname: analysis
+  top_k_words: 24
+  top_k_instructions: 24
+  top_words_per_code: 20
+  top_instructions_per_code: 10
+  max_words_in_cloud: 20
+  stopwords:
+    - a
+    - and
+    - go
+    - the
+    - to

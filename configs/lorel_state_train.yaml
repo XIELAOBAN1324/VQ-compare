@@ -21,6 +21,8 @@ model:
   option_dim: 16
   codebook_dim: 16
   num_codes: 20
+  vq_variant: standard
+  vq_decay: 0.99
   use_language: true
   lm_model_name: distilbert-base-uncased
   train_lm: false
@@ -33,7 +35,7 @@ optimizer:
 
 loss:
   commitment_weight: 0.25
-  language_weight: 0.5
+  language_weight: 0.1
 
 training:
   epochs: 30

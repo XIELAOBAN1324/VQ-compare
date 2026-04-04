@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,8 @@ from src.config import clone_config, load_config, write_json
 from src.data import LorelStateChunkDataset
 from src.engine import run_epoch
 from src.model import VQCodebookModel
+
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 
 def parse_args() -> argparse.Namespace:

@@ -6,7 +6,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 from transformers import AutoModel, AutoTokenizer
-from vector_quantize_pytorch import VectorQuantize
+
+from src.vq_variants import build_quantizer
 
 
 class LMWrapper(nn.Module):
@@ -114,42 +115,6 @@ class SequenceEncoder(nn.Module):
         return self.proj(last_hidden)
 
 
-class EMAVectorQuantizer(nn.Module):
-    def __init__(
-        self,
-        dim: int,
-        codebook_dim: int,
-        num_codes: int,
-        decay: float = 0.99,
-    ) -> None:
-        super().__init__()
-        self.num_codes = num_codes
-        self.vq = VectorQuantize(
-            dim=dim,
-            codebook_size=num_codes,
-            codebook_dim=codebook_dim,
-            decay=decay,
-            commitment_weight=1.0,
-            kmeans_init=True,
-        )
-
-    def forward(self, latents: torch.Tensor) -> Dict[str, torch.Tensor]:
-        quantized, indices, commitment_loss = self.vq(latents)
-        counts = torch.bincount(indices, minlength=self.num_codes).float()
-        probs = counts / counts.sum().clamp(min=1.0)
-        perplexity = torch.exp(-(probs * (probs + 1e-8).log()).sum())
-        return {
-            "quantized": quantized,
-            "indices": indices,
-            "commitment_loss": commitment_loss,
-            "perplexity": perplexity,
-            "code_usage": counts,
-        }
-
-    def lookup(self, indices: torch.Tensor) -> torch.Tensor:
-        return self.vq.get_output_from_indices(indices)
-
-
 class MLPSubsequenceDecoder(nn.Module):
     def __init__(
         self,
@@ -209,8 +174,10 @@ class LanguageAlignmentHead(nn.Module):
         return F.normalize(self.project(options), dim=-1)
 
     def loss(self, predictions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-        if self.loss_type != "clip":
+        if self.loss_type == "mse":
             return F.mse_loss(predictions, targets)
+        if self.loss_type == "cosine":
+            return (1 - F.cosine_similarity(predictions, targets, dim=-1)).mean()
 
         logits = predictions @ targets.t()
         logits = logits * self.logit_scale.exp()
@@ -230,6 +197,12 @@ class VQCodebookModel(nn.Module):
         option_dim: int,
         codebook_dim: int,
         num_codes: int,
+        vq_variant: str = "standard",
+        vq_decay: float = 0.99,
+        vq_layernorm_after_project_in: bool = False,
+        vq_use_adapter: bool = False,
+        vq_adapter_hidden_mult: float = 2.0,
+        vq_adapter_residual_scale: float = 0.35,
         use_language: bool = True,
         lm_model_name: str = "distilbert-base-uncased",
         train_lm: bool = False,
@@ -243,10 +216,16 @@ class VQCodebookModel(nn.Module):
             hidden_size=hidden_size,
             option_dim=option_dim,
         )
-        self.quantizer = EMAVectorQuantizer(
+        self.quantizer = build_quantizer(
+            variant=vq_variant,
             dim=option_dim,
             codebook_dim=codebook_dim,
             num_codes=num_codes,
+            decay=vq_decay,
+            layernorm_after_project_in=vq_layernorm_after_project_in,
+            use_adapter=vq_use_adapter,
+            adapter_hidden_mult=vq_adapter_hidden_mult,
+            adapter_residual_scale=vq_adapter_residual_scale,
         )
         self.decoder = MLPSubsequenceDecoder(
             state_dim=state_dim,
@@ -280,21 +259,16 @@ class VQCodebookModel(nn.Module):
         mask: torch.Tensor,
     ) -> Dict[str, torch.Tensor]:
         latents = self.encoder(states, actions, mask)
-        quantized = self.quantizer(latents)
+        quantized = self.quantizer(latents).as_dict()
         repeated_options = quantized["quantized"].unsqueeze(1).expand(-1, states.size(1), -1)
         reconstructed_actions = self.decoder(states, repeated_options)
 
         outputs = {
             "action_recon": reconstructed_actions,
             "latents": latents,
+            "langs": tuple(langs),
             **quantized,
         }
-
-        if self.use_language:
-            language_targets = self.lm(langs, states.device)
-            language_preds = self.language_head(quantized["quantized"])
-            outputs["language_targets"] = language_targets
-            outputs["language_preds"] = language_preds
 
         return outputs
 
@@ -310,7 +284,22 @@ class VQCodebookModel(nn.Module):
     def language_loss(self, outputs: Dict[str, torch.Tensor]) -> torch.Tensor:
         if not self.use_language:
             return torch.zeros((), device=outputs["quantized"].device)
-        return self.language_head.loss(outputs["language_preds"], outputs["language_targets"])
+
+        unique_langs = []
+        lang_to_options: dict[str, list[torch.Tensor]] = {}
+        for lang, option in zip(outputs["langs"], outputs["quantized"]):
+            if lang not in lang_to_options:
+                unique_langs.append(lang)
+                lang_to_options[lang] = []
+            lang_to_options[lang].append(option)
+
+        grouped_options = torch.stack(
+            [torch.stack(lang_to_options[lang], dim=0).mean(dim=0) for lang in unique_langs],
+            dim=0,
+        )
+        language_targets = self.lm(unique_langs, grouped_options.device)
+        language_preds = self.language_head(grouped_options)
+        return self.language_head.loss(language_preds, language_targets)
 
     @torch.no_grad()
     def encode_to_indices(
@@ -320,7 +309,7 @@ class VQCodebookModel(nn.Module):
         mask: torch.Tensor,
     ) -> torch.Tensor:
         latents = self.encoder(states, actions, mask)
-        return self.quantizer(latents)["indices"]
+        return self.quantizer(latents).indices
 
     @torch.no_grad()
     def decode_from_indices(

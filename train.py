@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 
 import torch
 from torch.utils.data import DataLoader
@@ -9,6 +10,8 @@ from src.config import clone_config, dump_config, load_config, make_run_dir, set
 from src.data import LorelStateChunkDataset
 from src.engine import checkpoint_payload, run_epoch
 from src.model import VQCodebookModel
+
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 
 def parse_args() -> argparse.Namespace:
@@ -80,11 +83,21 @@ def main() -> None:
     print(f"Unique train instructions: {train_dataset.split_summary()['num_unique_langs']}")
 
     for epoch in range(1, config["training"]["epochs"] + 1):
+        epoch_loss_cfg = clone_config(config["loss"])
+        language_weight = epoch_loss_cfg.get("language_weight", 0.0)
+        language_start_epoch = config["training"].get("language_start_epoch", 1)
+        language_warmup_epochs = config["training"].get("language_warmup_epochs", 0)
+        if epoch < language_start_epoch:
+            epoch_loss_cfg["language_weight"] = 0.0
+        elif language_warmup_epochs > 0:
+            progress = min(epoch - language_start_epoch + 1, language_warmup_epochs)
+            epoch_loss_cfg["language_weight"] = language_weight * progress / language_warmup_epochs
+
         train_metrics = run_epoch(
             model=model,
             dataloader=train_loader,
             device=device,
-            loss_cfg=config["loss"],
+            loss_cfg=epoch_loss_cfg,
             optimizer=optimizer,
             grad_clip_norm=config["training"].get("grad_clip_norm"),
             max_batches=args.limit_batches,
@@ -96,7 +109,7 @@ def main() -> None:
                 model=model,
                 dataloader=test_loader,
                 device=device,
-                loss_cfg=config["loss"],
+                loss_cfg=epoch_loss_cfg,
                 max_batches=args.limit_batches,
             )
             metrics["test"] = test_metrics
@@ -116,6 +129,7 @@ def main() -> None:
         message.append(f"train_perplexity={train_metrics['perplexity']:.3f}")
         if "language_loss" in train_metrics:
             message.append(f"train_lang={train_metrics['language_loss']:.4f}")
+            message.append(f"lang_w={epoch_loss_cfg.get('language_weight', 0.0):.4f}")
         if "test" in metrics:
             message.append(f"test_recon={metrics['test']['recon_loss']:.6f}")
             message.append(f"active_codes={metrics['test']['active_codes']}")
