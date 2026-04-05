@@ -1,0 +1,76 @@
+experiment_name: lorel_state_newpath_softvq_lite_staged_hard
+seed: 0
+output_root: outputs
+
+dataset:
+  data_path: data/lorel/lorel_state.npz
+  horizon: 5
+  test_size: 805
+  split_seed: 0
+  normalize_states: false
+
+loader:
+  batch_size: 512
+  num_workers: 4
+  pin_memory: true
+
+model:
+  shared:
+    state_dim: 15
+    action_dim: 5
+    hidden_size: 128
+    option_dim: 32
+    codebook_dim: 32
+    num_codes: 20
+    use_language: true
+    lm_model_name: distilbert-base-uncased
+    train_lm: false
+    local_files_only: true
+    language_loss_type: clip
+  model_family: new_path
+  new_path:
+    variant: softvq_lite
+    temperature_start: 1.0
+    temperature_end: 0.2
+    temperature_schedule: linear
+    similarity: cosine
+    analysis_projection: argmax
+    language_view: dual
+    language_strategy: staged_hard
+    hard_language_start_ratio: 0.7
+
+optimizer:
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+
+loss:
+  shared:
+    language_weight: 0.0
+  new_path:
+    soft_language_weight: 0.1
+    hard_language_weight: 0.02
+    posterior_entropy_weight: 0.05
+    usage_balance_weight: 0.02
+    codebook_diversity_weight: 0.05
+    codebook_diversity_type: cosine_margin
+    codebook_diversity_margin: 0.0
+
+training:
+  epochs: 40
+  eval_every: 1
+  grad_clip_norm: 1.0
+
+analysis:
+  common:
+    output_dirname: analysis
+    top_k_words: 24
+    top_k_instructions: 24
+    top_words_per_code: 20
+    top_instructions_per_code: 10
+    max_words_in_cloud: 20
+    stopwords:
+      - a
+      - and
+      - go
+      - the
+      - to

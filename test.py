@@ -8,7 +8,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from src.analysis import (build_quality_summary, collect_code_assignments,
+from src.analysis import (build_quality_summary, build_softvq_summary,
+                          collect_analysis_outputs,
                           build_purity_diagnosis,
                           save_semantic_artifacts,
                           summarize_codebook_semantics)
@@ -16,6 +17,7 @@ from src.config import clone_config, load_config, write_json
 from src.data import LorelStateChunkDataset
 from src.engine import run_epoch
 from src.model import VQCodebookModel
+from src.runtime import resolve_experiment_config
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -33,7 +35,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    config = load_config(args.config)
+    config = resolve_experiment_config(load_config(args.config))
     if args.batch_size is not None:
         config["loader"]["batch_size"] = args.batch_size
     if args.num_workers is not None:
@@ -76,12 +78,13 @@ def main() -> None:
     )
 
     analysis_cfg = clone_config(config.get("analysis", {}))
-    code_indices = collect_code_assignments(
+    analysis_outputs = collect_analysis_outputs(
         model=model,
         dataloader=dataloader,
         device=device,
         max_batches=args.limit_batches,
     )
+    code_indices = analysis_outputs["code_indices"]
     analysis_metadata = test_dataset.analysis_slice(num_samples=len(code_indices))
     semantic_summary = summarize_codebook_semantics(
         code_indices=code_indices,
@@ -92,23 +95,49 @@ def main() -> None:
         top_k_instructions=analysis_cfg.get("top_k_instructions", 24),
         top_words_per_code=analysis_cfg.get("top_words_per_code", 15),
         top_instructions_per_code=analysis_cfg.get("top_instructions_per_code", 10),
+        soft_assignments=analysis_outputs.get("soft_assignments"),
+        analysis_view=str(analysis_outputs.get("analysis_view", "native_hard_code")),
+        analysis_projection=str(analysis_outputs.get("analysis_projection", "native_hard_code")),
+        token_posteriors=analysis_outputs.get("token_posteriors"),
+        token_mask=analysis_outputs.get("token_mask"),
     )
     semantic_artifacts = save_semantic_artifacts(
         summary=semantic_summary,
         output_dir=Path(args.checkpoint).with_name(analysis_cfg.get("output_dirname", "analysis")),
         max_words_in_cloud=analysis_cfg.get("max_words_in_cloud", 20),
     )
+    native_soft_metrics = dict(semantic_summary["native_soft_metrics"])
+    for key in (
+        "mean_posterior_entropy",
+        "mean_top1_probability",
+        "mean_top1_margin",
+        "effective_support_size",
+        "soft_usage_entropy",
+        "hard_soft_agreement",
+        "within_chunk_token_agreement",
+        "temperature",
+    ):
+        if key in metrics:
+            native_soft_metrics[key] = float(metrics[key])
     quality_summary = build_quality_summary(
         reconstruction_metrics=metrics,
         semantic_metrics=semantic_summary["metrics"],
         num_codes=effective_num_codes,
+    )
+    softvq_summary = build_softvq_summary(
+        reconstruction_metrics=metrics,
+        semantic_metrics=semantic_summary["metrics"],
+        native_soft_metrics=native_soft_metrics,
     )
     purity_diagnosis = build_purity_diagnosis(semantic_summary["metrics"])
     analysis_report = {
         "checkpoint": str(Path(args.checkpoint).resolve()),
         "dataset": test_dataset.split_summary(),
         "model_metadata": model_metadata,
+        "analysis_protocol": semantic_summary["analysis_protocol"],
         "semantic_metrics": semantic_summary["metrics"],
+        "native_soft_metrics": native_soft_metrics,
+        "softvq_summary": softvq_summary,
         "quality_summary": quality_summary,
         "purity_diagnosis": purity_diagnosis,
         "per_code_summary": semantic_summary["per_code_summary"],
@@ -123,7 +152,10 @@ def main() -> None:
         "dataset": test_dataset.split_summary(),
         "model_metadata": model_metadata,
         "metrics": metrics,
+        "analysis_protocol": semantic_summary["analysis_protocol"],
         "semantic_metrics": semantic_summary["metrics"],
+        "native_soft_metrics": native_soft_metrics,
+        "softvq_summary": softvq_summary,
         "quality_summary": quality_summary,
         "purity_diagnosis": purity_diagnosis,
         "per_code_summary": semantic_summary["per_code_summary"],
@@ -138,6 +170,10 @@ def main() -> None:
     print(f"Model metadata: {model_metadata}")
     print(f"Metrics: {metrics}")
     print(f"Semantic metrics: {semantic_summary['metrics']}")
+    if native_soft_metrics:
+        print(f"Native soft metrics: {native_soft_metrics}")
+    if softvq_summary:
+        print(f"SoftVQ summary: {softvq_summary}")
     print(f"Quality summary: {quality_summary}")
     print(f"Purity diagnosis: {purity_diagnosis}")
     print(f"Semantic artifacts: {semantic_artifacts}")

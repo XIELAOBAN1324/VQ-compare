@@ -60,25 +60,77 @@ FONT_PATH = find_font_path()
 
 
 @torch.no_grad()
+def collect_analysis_outputs(
+    model,
+    dataloader,
+    device: torch.device,
+    max_batches: int | None = None,
+) -> dict[str, np.ndarray | str]:
+    model.eval()
+    collected_indices = []
+    collected_soft_assignments = []
+    collected_token_posteriors = []
+    collected_token_masks = []
+    analysis_view_name = "native_hard_code"
+    analysis_projection = "native_hard_code"
+
+    for batch_index, batch in enumerate(dataloader, start=1):
+        _, states, actions, mask = move_batch_to_device(batch, device)
+        analysis_view = model.collect_analysis_view(states, actions, mask)
+        indices = analysis_view["code_indices"]
+        collected_indices.append(indices.detach().cpu().numpy())
+
+        soft_assignments = analysis_view.get("soft_assignments")
+        if isinstance(soft_assignments, torch.Tensor):
+            collected_soft_assignments.append(soft_assignments.detach().cpu().numpy())
+
+        token_posteriors = analysis_view.get("token_posteriors")
+        if isinstance(token_posteriors, torch.Tensor):
+            collected_token_posteriors.append(token_posteriors.detach().cpu().numpy())
+
+        token_mask = analysis_view.get("token_mask")
+        if isinstance(token_mask, torch.Tensor):
+            collected_token_masks.append(token_mask.detach().cpu().numpy())
+
+        analysis_view_name = str(analysis_view.get("analysis_view", analysis_view_name))
+        analysis_projection = str(analysis_view.get("analysis_projection", analysis_projection))
+        if max_batches is not None and batch_index >= max_batches:
+            break
+
+    if not collected_indices:
+        return {
+            "code_indices": np.empty((0,), dtype=np.int64),
+            "analysis_view": analysis_view_name,
+            "analysis_projection": analysis_projection,
+        }
+
+    payload: dict[str, np.ndarray | str] = {
+        "code_indices": np.concatenate(collected_indices, axis=0).astype(np.int64),
+        "analysis_view": analysis_view_name,
+        "analysis_projection": analysis_projection,
+    }
+    if collected_soft_assignments:
+        payload["soft_assignments"] = np.concatenate(collected_soft_assignments, axis=0).astype(np.float32)
+    if collected_token_posteriors:
+        payload["token_posteriors"] = np.concatenate(collected_token_posteriors, axis=0).astype(np.float32)
+    if collected_token_masks:
+        payload["token_mask"] = np.concatenate(collected_token_masks, axis=0).astype(np.float32)
+    return payload
+
+
+@torch.no_grad()
 def collect_code_assignments(
     model,
     dataloader,
     device: torch.device,
     max_batches: int | None = None,
 ) -> np.ndarray:
-    model.eval()
-    collected = []
-
-    for batch_index, batch in enumerate(dataloader, start=1):
-        _, states, actions, mask = move_batch_to_device(batch, device)
-        indices = model.encode_to_indices(states, actions, mask)
-        collected.append(indices.detach().cpu().numpy())
-        if max_batches is not None and batch_index >= max_batches:
-            break
-
-    if not collected:
-        return np.empty((0,), dtype=np.int64)
-    return np.concatenate(collected, axis=0).astype(np.int64)
+    return collect_analysis_outputs(
+        model=model,
+        dataloader=dataloader,
+        device=device,
+        max_batches=max_batches,
+    )["code_indices"]
 
 
 def normalized_entropy(probabilities: np.ndarray) -> float:
@@ -266,6 +318,64 @@ def collect_instruction_entropy_stats(code_instruction_counters: list[Counter]) 
     if not entropies:
         return 0.0, 0.0
     return float(np.mean(entropies)), float(np.mean(top_instruction_probs))
+
+
+def effective_support_size_from_assignments(assignments: np.ndarray) -> float:
+    values = np.asarray(assignments, dtype=np.float64)
+    if values.size == 0:
+        return 0.0
+    denominator = np.square(values).sum(axis=-1)
+    denominator = np.where(denominator > 0, denominator, 1.0)
+    return float(np.mean(1.0 / denominator))
+
+
+def build_soft_instruction_distribution(
+    soft_assignments: np.ndarray,
+    langs: Sequence[str],
+    num_codes: int,
+) -> tuple[np.ndarray, list[str]]:
+    instruction_labels = sorted({str(lang) for lang in langs})
+    if not instruction_labels:
+        return np.zeros((num_codes, 0), dtype=np.float32), []
+
+    label_to_index = {label: idx for idx, label in enumerate(instruction_labels)}
+    matrix = np.zeros((num_codes, len(instruction_labels)), dtype=np.float32)
+    for probs, lang in zip(soft_assignments, langs):
+        matrix[:, label_to_index[str(lang)]] += np.asarray(probs, dtype=np.float32)
+
+    row_sums = matrix.sum(axis=1, keepdims=True)
+    matrix = np.divide(matrix, np.where(row_sums > 0, row_sums, 1.0), dtype=np.float32)
+    return matrix, instruction_labels
+
+
+def within_chunk_token_agreement(
+    token_posteriors: np.ndarray,
+    token_mask: np.ndarray,
+) -> float:
+    if token_posteriors.size == 0 or token_mask.size == 0:
+        return 0.0
+
+    scores = []
+    for chunk_probs, chunk_mask in zip(token_posteriors, token_mask):
+        valid_probs = np.asarray(chunk_probs, dtype=np.float32)[np.asarray(chunk_mask).astype(bool)]
+        if len(valid_probs) <= 1:
+            continue
+        norms = np.linalg.norm(valid_probs, axis=1, keepdims=True)
+        normalized = valid_probs / np.where(norms > 0, norms, 1.0)
+        similarity = normalized @ normalized.T
+        offdiag = similarity[~np.eye(len(valid_probs), dtype=bool)]
+        if len(offdiag) > 0:
+            scores.append(float(offdiag.mean()))
+
+    return float(np.mean(scores)) if scores else 0.0
+
+
+def mean_top1_margin_from_assignments(assignments: np.ndarray) -> float:
+    values = np.asarray(assignments, dtype=np.float32)
+    if values.size == 0 or values.shape[-1] <= 1:
+        return 0.0
+    top2 = np.sort(np.partition(values, kth=-2, axis=-1)[..., -2:], axis=-1)
+    return float(np.mean(top2[..., 1] - top2[..., 0]))
 
 
 def make_palette(size: int) -> list[tuple[int, int, int]]:
@@ -479,6 +589,11 @@ def summarize_codebook_semantics(
     top_k_instructions: int,
     top_words_per_code: int,
     top_instructions_per_code: int,
+    soft_assignments: np.ndarray | None = None,
+    analysis_view: str = "native_hard_code",
+    analysis_projection: str = "native_hard_code",
+    token_posteriors: np.ndarray | None = None,
+    token_mask: np.ndarray | None = None,
 ) -> dict:
     stopword_set = DEFAULT_STOPWORDS | set(stopwords)
     langs = np.asarray(langs).astype(str)
@@ -543,8 +658,46 @@ def summarize_codebook_semantics(
         "mean_offdiag_code_similarity": float(code_similarity_offdiag.mean()) if len(code_similarity_offdiag) else 0.0,
     }
 
+    native_soft_metrics = {}
+    if (
+        soft_assignments is not None
+        and len(soft_assignments) == len(code_indices)
+        and analysis_view != "native_hard_code"
+    ):
+        soft_assignments = np.asarray(soft_assignments, dtype=np.float32)
+        soft_usage_probs = soft_assignments.mean(axis=0) if len(soft_assignments) else np.zeros((num_codes,), dtype=np.float32)
+        soft_instruction_distribution, _ = build_soft_instruction_distribution(
+            soft_assignments=soft_assignments,
+            langs=langs,
+            num_codes=num_codes,
+        )
+        soft_code_similarity_matrix = build_code_similarity_matrix(soft_instruction_distribution)
+        soft_offdiag = (
+            soft_code_similarity_matrix[~np.eye(num_codes, dtype=bool)] if num_codes > 1 else np.array([])
+        )
+
+        per_sample_entropy = [normalized_entropy(sample_probs) for sample_probs in soft_assignments]
+        native_soft_metrics = {
+            "mean_posterior_entropy": float(np.mean(per_sample_entropy)) if per_sample_entropy else 0.0,
+            "mean_top1_probability": float(np.max(soft_assignments, axis=-1).mean()) if len(soft_assignments) else 0.0,
+            "mean_top1_margin": mean_top1_margin_from_assignments(soft_assignments),
+            "effective_support_size": effective_support_size_from_assignments(soft_assignments),
+            "soft_usage_entropy": normalized_entropy(soft_usage_probs),
+            "soft_mean_offdiag_code_similarity": float(soft_offdiag.mean()) if len(soft_offdiag) else 0.0,
+        }
+        if token_posteriors is not None and token_mask is not None:
+            native_soft_metrics["within_chunk_token_agreement"] = within_chunk_token_agreement(
+                np.asarray(token_posteriors, dtype=np.float32),
+                np.asarray(token_mask, dtype=np.float32),
+            )
+
     return {
         "metrics": metrics,
+        "native_soft_metrics": native_soft_metrics,
+        "analysis_protocol": {
+            "analysis_view": analysis_view,
+            "analysis_projection": analysis_projection,
+        },
         "usage_counts": usage_counts.tolist(),
         "usage_probabilities": usage_probs.tolist(),
         "vocabulary": vocabulary,
@@ -612,6 +765,89 @@ def build_quality_summary(
             "Prefer checkpoints with lower mean_instruction_entropy and lower mean_offdiag_code_similarity when reconstruction is comparable.",
             "Inspect raw and discriminative wordclouds together: raw shows frequency, discriminative highlights code-specific semantics.",
         ],
+    }
+
+
+def build_softvq_summary(
+    reconstruction_metrics: dict,
+    semantic_metrics: dict,
+    native_soft_metrics: dict,
+) -> dict:
+    if not native_soft_metrics:
+        return {}
+
+    mean_posterior_entropy = float(native_soft_metrics.get("mean_posterior_entropy", 1.0))
+    mean_top1_probability = float(native_soft_metrics.get("mean_top1_probability", 0.0))
+    mean_top1_margin = float(native_soft_metrics.get("mean_top1_margin", 0.0))
+    effective_support = float(native_soft_metrics.get("effective_support_size", 0.0))
+    soft_usage_entropy = float(native_soft_metrics.get("soft_usage_entropy", 1.0))
+    hard_soft_agreement = float(native_soft_metrics.get("hard_soft_agreement", 0.0))
+    active_codes = int(reconstruction_metrics.get("active_codes", 0))
+    instruction_nmi = float(semantic_metrics.get("instruction_nmi", 0.0))
+    instruction_purity = float(semantic_metrics.get("instruction_purity", 0.0))
+
+    flags = []
+    notes = []
+
+    if mean_posterior_entropy > 0.95:
+        flags.append("flat_posterior")
+        notes.append("Posterior entropy is still very high; assignments remain close to uniform.")
+    if mean_top1_probability < 0.1:
+        flags.append("weak_top1")
+        notes.append("Top-1 posterior probability is still weak and does not indicate a stable dominant code.")
+    if mean_top1_margin < 0.01:
+        flags.append("small_top1_margin")
+        notes.append("Top-1 and Top-2 posterior scores are still too close.")
+    if effective_support > 12:
+        flags.append("wide_support")
+        notes.append("Each sample is still using too many codes in expectation.")
+    if soft_usage_entropy < 0.4:
+        flags.append("soft_usage_collapse")
+        notes.append("Soft usage entropy is collapsing; the posterior is becoming too concentrated globally.")
+    if active_codes <= 1:
+        flags.append("projected_hard_collapse")
+        notes.append("Projected hard view is still effectively collapsed to a single code.")
+    if hard_soft_agreement < 0.75:
+        flags.append("weak_hard_soft_alignment")
+        notes.append("Soft latent and projected hard code are not aligned enough yet.")
+
+    phase_c_ready = (
+        mean_top1_probability >= 0.20
+        and effective_support <= 8.0
+        and active_codes >= 6
+    )
+
+    if phase_c_ready and instruction_nmi > 0.0 and hard_soft_agreement >= 0.75:
+        status = "ready_for_token_retry"
+    elif "soft_usage_collapse" in flags:
+        status = "stop_candidate"
+    elif flags:
+        status = "needs_more_sharpening"
+    else:
+        status = "promising"
+
+    return {
+        "status": status,
+        "flags": flags,
+        "notes": notes,
+        "phase_c_gate": {
+            "mean_top1_probability_ge_0_20": bool(mean_top1_probability >= 0.20),
+            "effective_support_size_le_8": bool(effective_support <= 8.0),
+            "active_codes_ge_6": bool(active_codes >= 6),
+            "instruction_nmi_positive": bool(instruction_nmi > 0.0),
+            "hard_soft_agreement_ge_0_75": bool(hard_soft_agreement >= 0.75),
+        },
+        "key_values": {
+            "mean_posterior_entropy": mean_posterior_entropy,
+            "mean_top1_probability": mean_top1_probability,
+            "mean_top1_margin": mean_top1_margin,
+            "effective_support_size": effective_support,
+            "soft_usage_entropy": soft_usage_entropy,
+            "hard_soft_agreement": hard_soft_agreement,
+            "active_codes": active_codes,
+            "instruction_nmi": instruction_nmi,
+            "instruction_purity": instruction_purity,
+        },
     }
 
 
