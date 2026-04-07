@@ -285,3 +285,10 @@ main() {
 }
 
 main "$@"
+
+
+# bash scripts/reproduce_best_vq_routes.sh
+# ROUTE=fsq bash scripts/reproduce_best_vq_routes.sh
+# ROUTE=softvq MODE=test_existing bash scripts/reproduce_best_vq_routes.sh
+# ROUTE=all TRAIN_DEVICE=cuda:1 TEST_DEVICE=cuda:1 bash scripts/reproduce_best_vq_routes.sh
+

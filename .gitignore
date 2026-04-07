@@ -4,5 +4,6 @@ __pycache__/
 .codex
 data/
 outputs/
+run_softvq/
 *.pt
 *.ckpt

@@ -2,6 +2,7 @@
 
 PYTHON_BIN=/home/lsy/.conda/envs/rotvq/bin/python
 DEVICE=cuda:0
+
 1. MSA-VQ
 当前对应的最好结果是 outputs/lorel_state_vq_semantic_stability/20260403-235627，指标大约是 recon=0.787362 / nmi=0.1907 / purity=0.1730。训练配置是 lorel_state_train_semantic_stability.yaml，测试配置是 lorel_state_test_semantic_stability.yaml。
 
