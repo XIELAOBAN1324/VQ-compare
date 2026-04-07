@@ -1,0 +1,55 @@
+通用环境我建议先固定成：
+
+PYTHON_BIN=/home/lsy/.conda/envs/rotvq/bin/python
+DEVICE=cuda:0
+1. MSA-VQ
+当前对应的最好结果是 outputs/lorel_state_vq_semantic_stability/20260403-235627，指标大约是 recon=0.787362 / nmi=0.1907 / purity=0.1730。训练配置是 lorel_state_train_semantic_stability.yaml，测试配置是 lorel_state_test_semantic_stability.yaml。
+
+从头复现：
+
+$PYTHON_BIN train.py --config configs/lorel_state_train_semantic_stability.yaml --device $DEVICE
+$PYTHON_BIN test.py --config configs/lorel_state_test_semantic_stability.yaml --checkpoint outputs/lorel_state_vq_semantic_stability/<你的新时间戳>/best.pt --device $DEVICE
+如果你只想直接复测现有最好 checkpoint：
+
+$PYTHON_BIN test.py --config configs/lorel_state_test_semantic_stability.yaml --checkpoint outputs/lorel_state_vq_semantic_stability/20260403-235627/best.pt --device $DEVICE
+2. Rotation-VQ
+当前按实际结果看，最好的是普通 rotation_trick，不是 optimized 版。最好结果在 outputs/lorel_state_vq_rotation_trick/20260404-014252，指标大约是 recon=0.787665 / nmi=0.1870 / purity=0.1689 / offdiag=0.5934。训练配置是 lorel_state_train_rotation_trick.yaml，测试配置是 lorel_state_test_rotation_trick.yaml。
+
+从头复现：
+
+$PYTHON_BIN train.py --config configs/lorel_state_train_rotation_trick.yaml --device $DEVICE
+$PYTHON_BIN test.py --config configs/lorel_state_test_rotation_trick.yaml --checkpoint outputs/lorel_state_vq_rotation_trick/<你的新时间戳>/best.pt --device $DEVICE
+直接复测现有最好 checkpoint：
+
+$PYTHON_BIN test.py --config configs/lorel_state_test_rotation_trick.yaml --checkpoint outputs/lorel_state_vq_rotation_trick/20260404-014252/best.pt --device $DEVICE
+如果你想顺手复现 optimized 变体，对应用 lorel_state_train_rotation_trick_optimized.yaml 和 lorel_state_test_rotation_trick_optimized.yaml，但当前不是这条路线里的最优点。
+
+3. FSQ
+当前最值得复现的 FSQ 主力结果是 outputs/lorel_state_oldpath_fsq_budget25_diverse_w005_m000/20260404-164857，指标大约是 recon=0.784255 / nmi=0.2085 / purity=0.1851。训练配置是 lorel_state_train_fsq_budget25_diverse_w005_m000.yaml，测试配置是 lorel_state_test_fsq_budget25_diverse_w005_m000.yaml。
+
+从头复现：
+
+$PYTHON_BIN train.py --config configs/lorel_state_train_fsq_budget25_diverse_w005_m000.yaml --device $DEVICE
+$PYTHON_BIN test.py --config configs/lorel_state_test_fsq_budget25_diverse_w005_m000.yaml --checkpoint outputs/lorel_state_oldpath_fsq_budget25_diverse_w005_m000/<你的新时间戳>/best.pt --device $DEVICE
+直接复测现有最好 checkpoint：
+
+$PYTHON_BIN test.py --config configs/lorel_state_test_fsq_budget25_diverse_w005_m000.yaml --checkpoint outputs/lorel_state_oldpath_fsq_budget25_diverse_w005_m000/20260404-164857/best.pt --device $DEVICE
+补一句：如果你想复现 FSQ 的“更强语言监督备选”，再跑 lorel_state_train_fsq_budget25_diverse_w005_m000_lang015.yaml 对应那条就行，但默认主力还是 w005_m000。
+
+4. softVQ
+如果按“当前这条路线跑出的最好结果”来算，应该复现 outputs/lorel_state_newpath_softvq_lite_mainline_ent002_bal002_temp020/20260405-153043，指标大约是 recon=0.742272 / nmi=0.2386 / purity=0.2031。这不是当前默认 mainline YAML 本体，而是从 mainline 基础配置通过 Stage-B 单点 sweep 生成的 ent002_bal002_temp020。
+
+最稳的复现方式是直接跑单点 sweep：
+
+$PYTHON_BIN scripts/run_softvq_stage_b_sweep.py \
+  --train-config configs/lorel_state_train_softvq_lite_mainline.yaml \
+  --test-config configs/lorel_state_test_softvq_lite_mainline.yaml \
+  --train-device $DEVICE \
+  --test-device $DEVICE \
+  --ent-weights 0.02 \
+  --bal-weights 0.02 \
+  --temp-ends 0.2
+这条命令会自动产出并测试：
+outputs/lorel_state_newpath_softvq_lite_mainline_ent002_bal002_temp020/<你的新时间戳>
+
+如果你要复现的是“当前默认 SoftVQ 主线”而不是“结果最强点”，那就直接用 lorel_state_train_softvq_lite_mainline.yaml 和 lorel_state_test_softvq_lite_mainline.yaml 跑；但那会复现 ent005_bal002_temp020 这条更像量化器主线的结果，不是 ent002 这个最好点。

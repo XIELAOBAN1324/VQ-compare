@@ -1,0 +1,2785 @@
+{
+  "checkpoint": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/best.pt",
+  "device": "cuda:0",
+  "dataset": {
+    "num_total_trajectories": 40108,
+    "num_split_trajectories": 805,
+    "num_chunks": 3220,
+    "horizon": 5,
+    "state_dim": 15,
+    "action_dim": 5,
+    "split_seed": 0,
+    "test_size": 805,
+    "num_unique_langs": 232
+  },
+  "model_metadata": {
+    "model_family": "new_path",
+    "path_variant": "softvq_lite",
+    "effective_num_codes": 20,
+    "analysis_projection": "argmax",
+    "latent_type": "softvq_lite",
+    "language_view": "soft",
+    "language_strategy": "soft_only",
+    "quantizer_family": "softvq",
+    "temperature": 0.22051282227039337,
+    "temperature_schedule": "linear",
+    "hard_language_start_ratio": 0.7
+  },
+  "metrics": {
+    "loss": 1.205564796924591,
+    "recon_loss": 0.764233186841011,
+    "quantizer_aux_loss": 0.0,
+    "commitment_loss": 0.0,
+    "perplexity": 13.206462621688843,
+    "posterior_entropy_loss": 0.6002952009439468,
+    "usage_balance_loss": 0.12673075683414936,
+    "instruction_compactness_loss": 0.33103062212467194,
+    "instruction_separation_loss": 0.1348200924694538,
+    "language_loss": 4.006699740886688,
+    "codebook_diversity_loss": 0.027425576001405716,
+    "mean_posterior_entropy": 0.6002952009439468,
+    "mean_top1_probability": 0.43138202279806137,
+    "mean_top1_margin": 0.2308972366154194,
+    "effective_support_size": 4.028178930282593,
+    "soft_usage_entropy": 0.957696259021759,
+    "hard_soft_agreement": 0.8674834817647934,
+    "temperature": 0.22051282227039337,
+    "valid_instruction_groups": 80.5,
+    "valid_instruction_pairs": 3736.25,
+    "mean_instruction_centroid_offdiag": 0.4648575857281685,
+    "active_codes": 17,
+    "code_usage_distribution": [
+      0.06894409656524658,
+      0.0,
+      0.0,
+      0.055279504507780075,
+      0.09906832128763199,
+      0.0,
+      0.08012422174215317,
+      0.012111801654100418,
+      0.07329192757606506,
+      0.0003105590003542602,
+      0.09099379181861877,
+      0.0838509351015091,
+      0.018633540719747543,
+      0.11304347962141037,
+      0.0770186334848404,
+      0.021739130839705467,
+      0.06925465911626816,
+      0.0009316770010627806,
+      0.07670807093381882,
+      0.05869565159082413
+    ],
+    "soft_code_usage_distribution": [
+      0.06718326359987259,
+      0.014811319299042225,
+      0.01668817363679409,
+      0.056776635348796844,
+      0.08394217491149902,
+      0.013894778676331043,
+      0.06775282323360443,
+      0.030268166214227676,
+      0.058479662984609604,
+      0.02503741718828678,
+      0.07321358472108841,
+      0.0689549446105957,
+      0.03445294499397278,
+      0.09072830528020859,
+      0.06334992498159409,
+      0.04016881436109543,
+      0.05659617483615875,
+      0.019935941323637962,
+      0.0635913833975792,
+      0.05417356640100479
+    ]
+  },
+  "analysis_protocol": {
+    "analysis_view": "projected_hard_code",
+    "analysis_projection": "argmax"
+  },
+  "semantic_metrics": {
+    "active_code_ratio": 0.85,
+    "dead_code_ratio": 0.15000000000000002,
+    "usage_entropy": 0.8696747507179489,
+    "max_usage_probability": 0.11304347826086956,
+    "instruction_nmi": 0.24761207698143375,
+    "instruction_purity": 0.2096273291925466,
+    "mean_instruction_entropy": 0.7759939374597254,
+    "mean_top_instruction_probability": 0.2539476237314589,
+    "mean_offdiag_code_similarity": 0.29833322763442993
+  },
+  "native_soft_metrics": {
+    "mean_posterior_entropy": 0.6002952009439468,
+    "mean_top1_probability": 0.43138202279806137,
+    "mean_top1_margin": 0.2308972366154194,
+    "effective_support_size": 4.028178930282593,
+    "soft_usage_entropy": 0.957696259021759,
+    "soft_mean_offdiag_code_similarity": 0.7212092280387878,
+    "hard_soft_agreement": 0.8674834817647934,
+    "valid_instruction_groups": 80.5,
+    "valid_instruction_pairs": 3736.25,
+    "mean_instruction_centroid_offdiag": 0.4648575857281685,
+    "temperature": 0.22051282227039337
+  },
+  "softvq_summary": {
+    "status": "ready_for_token_retry",
+    "flags": [],
+    "notes": [],
+    "phase_c_gate": {
+      "mean_top1_probability_ge_0_20": true,
+      "effective_support_size_le_8": true,
+      "active_codes_ge_6": true,
+      "instruction_nmi_positive": true,
+      "hard_soft_agreement_ge_0_75": true
+    },
+    "key_values": {
+      "mean_posterior_entropy": 0.6002952009439468,
+      "mean_top1_probability": 0.43138202279806137,
+      "mean_top1_margin": 0.2308972366154194,
+      "effective_support_size": 4.028178930282593,
+      "soft_usage_entropy": 0.957696259021759,
+      "hard_soft_agreement": 0.8674834817647934,
+      "active_codes": 17,
+      "instruction_nmi": 0.24761207698143375,
+      "instruction_purity": 0.2096273291925466
+    }
+  },
+  "quality_summary": {
+    "status": "usable",
+    "flags": [],
+    "notes": [],
+    "reconstruction_loss": 0.764233186841011,
+    "guidance": [
+      "Track test recon_loss together with instruction_purity and instruction_nmi, not recon_loss alone.",
+      "Prefer checkpoints with lower mean_instruction_entropy and lower mean_offdiag_code_similarity when reconstruction is comparable.",
+      "Inspect raw and discriminative wordclouds together: raw shows frequency, discriminative highlights code-specific semantics."
+    ]
+  },
+  "purity_diagnosis": {
+    "likely_causes": [
+      "the main remaining issue is fine-grained semantic overlap rather than collapse"
+    ],
+    "recommended_experiments": [
+      "keep the current reconstruction setup and add a light language-aware regularizer before making larger architecture changes"
+    ]
+  },
+  "per_code_summary": {
+    "code_00": {
+      "usage_count": 222,
+      "usage_probability": 0.06894409937888199,
+      "instruction_entropy": 0.853856941082388,
+      "dominant_instruction_probability": 0.15315315127372742,
+      "top_words": [
+        {
+          "item": "left",
+          "count": 235
+        },
+        {
+          "item": "move",
+          "count": 156
+        },
+        {
+          "item": "mug",
+          "count": 156
+        },
+        {
+          "item": "turn",
+          "count": 150
+        },
+        {
+          "item": "faucet",
+          "count": 150
+        },
+        {
+          "item": "drawer",
+          "count": 109
+        },
+        {
+          "item": "close",
+          "count": 92
+        },
+        {
+          "item": "black",
+          "count": 86
+        },
+        {
+          "item": "white",
+          "count": 70
+        },
+        {
+          "item": "right",
+          "count": 63
+        },
+        {
+          "item": "down",
+          "count": 57
+        },
+        {
+          "item": "up",
+          "count": 24
+        },
+        {
+          "item": "open",
+          "count": 17
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "left",
+          "score": 0.20854039341523342
+        },
+        {
+          "item": "move",
+          "score": 0.13843532499053793
+        },
+        {
+          "item": "mug",
+          "score": 0.13843532499053793
+        },
+        {
+          "item": "turn",
+          "score": 0.13311088941397878
+        },
+        {
+          "item": "faucet",
+          "score": 0.13311088941397878
+        },
+        {
+          "item": "drawer",
+          "score": 0.09216294805946604
+        },
+        {
+          "item": "close",
+          "score": 0.08164134550724031
+        },
+        {
+          "item": "black",
+          "score": 0.07631690993068116
+        },
+        {
+          "item": "white",
+          "score": 0.06211841505985676
+        },
+        {
+          "item": "right",
+          "score": 0.05590657355387109
+        },
+        {
+          "item": "down",
+          "score": 0.0531137155916246
+        },
+        {
+          "item": "up",
+          "score": 0.021297742306236603
+        },
+        {
+          "item": "open",
+          "score": 0.015840932720309096
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet left",
+          "count": 34
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 21
+        },
+        {
+          "item": "close drawer",
+          "count": 15
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 13
+        },
+        {
+          "item": "open drawer",
+          "count": 6
+        },
+        {
+          "item": "turn faucet left and move black mug right",
+          "count": 6
+        },
+        {
+          "item": "open drawer and turn faucet left",
+          "count": 5
+        },
+        {
+          "item": "turn faucet left and open drawer",
+          "count": 5
+        },
+        {
+          "item": "move black mug right",
+          "count": 4
+        },
+        {
+          "item": "move white mug up and right",
+          "count": 3
+        }
+      ]
+    },
+    "code_01": {
+      "usage_count": 0,
+      "usage_probability": 0.0,
+      "instruction_entropy": 0.0,
+      "dominant_instruction_probability": 0.0,
+      "top_words": [],
+      "top_exclusive_words": [],
+      "top_instructions": []
+    },
+    "code_02": {
+      "usage_count": 0,
+      "usage_probability": 0.0,
+      "instruction_entropy": 0.0,
+      "dominant_instruction_probability": 0.0,
+      "top_words": [],
+      "top_exclusive_words": [],
+      "top_instructions": []
+    },
+    "code_03": {
+      "usage_count": 178,
+      "usage_probability": 0.055279503105590065,
+      "instruction_entropy": 0.8003125908036467,
+      "dominant_instruction_probability": 0.2752808928489685,
+      "top_words": [
+        {
+          "item": "right",
+          "count": 191
+        },
+        {
+          "item": "turn",
+          "count": 129
+        },
+        {
+          "item": "faucet",
+          "count": 129
+        },
+        {
+          "item": "move",
+          "count": 117
+        },
+        {
+          "item": "mug",
+          "count": 117
+        },
+        {
+          "item": "white",
+          "count": 61
+        },
+        {
+          "item": "black",
+          "count": 56
+        },
+        {
+          "item": "drawer",
+          "count": 47
+        },
+        {
+          "item": "left",
+          "count": 45
+        },
+        {
+          "item": "close",
+          "count": 40
+        },
+        {
+          "item": "up",
+          "count": 28
+        },
+        {
+          "item": "down",
+          "count": 23
+        },
+        {
+          "item": "open",
+          "count": 7
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "right",
+          "score": 0.23369700696003687
+        },
+        {
+          "item": "turn",
+          "score": 0.15783724553845424
+        },
+        {
+          "item": "faucet",
+          "score": 0.15783724553845424
+        },
+        {
+          "item": "move",
+          "score": 0.1431547110697608
+        },
+        {
+          "item": "mug",
+          "score": 0.1431547110697608
+        },
+        {
+          "item": "white",
+          "score": 0.07463621688252486
+        },
+        {
+          "item": "black",
+          "score": 0.06851849418723595
+        },
+        {
+          "item": "left",
+          "score": 0.05505950425760031
+        },
+        {
+          "item": "drawer",
+          "score": 0.054793012072607214
+        },
+        {
+          "item": "close",
+          "score": 0.04894178156231139
+        },
+        {
+          "item": "up",
+          "score": 0.034259247093617974
+        },
+        {
+          "item": "down",
+          "score": 0.029549975208205823
+        },
+        {
+          "item": "open",
+          "score": 0.008993470715540903
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet right",
+          "count": 49
+        },
+        {
+          "item": "close drawer",
+          "count": 14
+        },
+        {
+          "item": "turn faucet right and move white mug right",
+          "count": 10
+        },
+        {
+          "item": "turn faucet left",
+          "count": 8
+        },
+        {
+          "item": "move black mug left",
+          "count": 7
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 7
+        },
+        {
+          "item": "move black mug right",
+          "count": 4
+        },
+        {
+          "item": "open drawer",
+          "count": 4
+        },
+        {
+          "item": "move white mug right and turn faucet right",
+          "count": 3
+        },
+        {
+          "item": "move white mug left",
+          "count": 3
+        }
+      ]
+    },
+    "code_04": {
+      "usage_count": 319,
+      "usage_probability": 0.09906832298136646,
+      "instruction_entropy": 0.584353372993566,
+      "dominant_instruction_probability": 0.4137931168079376,
+      "top_words": [
+        {
+          "item": "drawer",
+          "count": 286
+        },
+        {
+          "item": "close",
+          "count": 181
+        },
+        {
+          "item": "open",
+          "count": 105
+        },
+        {
+          "item": "turn",
+          "count": 104
+        },
+        {
+          "item": "faucet",
+          "count": 104
+        },
+        {
+          "item": "right",
+          "count": 96
+        },
+        {
+          "item": "left",
+          "count": 36
+        },
+        {
+          "item": "move",
+          "count": 32
+        },
+        {
+          "item": "mug",
+          "count": 32
+        },
+        {
+          "item": "black",
+          "count": 18
+        },
+        {
+          "item": "white",
+          "count": 14
+        },
+        {
+          "item": "up",
+          "count": 7
+        },
+        {
+          "item": "down",
+          "count": 7
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "drawer",
+          "score": 0.32298150139980025
+        },
+        {
+          "item": "close",
+          "score": 0.2145273443774603
+        },
+        {
+          "item": "open",
+          "score": 0.1306781214537988
+        },
+        {
+          "item": "turn",
+          "score": 0.12326433047102692
+        },
+        {
+          "item": "faucet",
+          "score": 0.12326433047102692
+        },
+        {
+          "item": "right",
+          "score": 0.11378245889633254
+        },
+        {
+          "item": "left",
+          "score": 0.0426684220861247
+        },
+        {
+          "item": "move",
+          "score": 0.03792748629877751
+        },
+        {
+          "item": "mug",
+          "score": 0.03792748629877751
+        },
+        {
+          "item": "black",
+          "score": 0.02133421104306235
+        },
+        {
+          "item": "white",
+          "score": 0.016593275255715162
+        },
+        {
+          "item": "down",
+          "score": 0.008711874763586588
+        },
+        {
+          "item": "up",
+          "score": 0.008296637627857581
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer",
+          "count": 132
+        },
+        {
+          "item": "open drawer",
+          "count": 77
+        },
+        {
+          "item": "turn faucet right",
+          "count": 17
+        },
+        {
+          "item": "open drawer and turn faucet right",
+          "count": 16
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 15
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 9
+        },
+        {
+          "item": "close drawer and turn faucet right",
+          "count": 9
+        },
+        {
+          "item": "turn faucet right and open drawer",
+          "count": 6
+        },
+        {
+          "item": "turn faucet left",
+          "count": 6
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 5
+        }
+      ]
+    },
+    "code_05": {
+      "usage_count": 0,
+      "usage_probability": 0.0,
+      "instruction_entropy": 0.0,
+      "dominant_instruction_probability": 0.0,
+      "top_words": [],
+      "top_exclusive_words": [],
+      "top_instructions": []
+    },
+    "code_06": {
+      "usage_count": 258,
+      "usage_probability": 0.08012422360248447,
+      "instruction_entropy": 0.7748504694234696,
+      "dominant_instruction_probability": 0.1782945692539215,
+      "top_words": [
+        {
+          "item": "left",
+          "count": 302
+        },
+        {
+          "item": "drawer",
+          "count": 195
+        },
+        {
+          "item": "turn",
+          "count": 189
+        },
+        {
+          "item": "faucet",
+          "count": 189
+        },
+        {
+          "item": "close",
+          "count": 171
+        },
+        {
+          "item": "move",
+          "count": 141
+        },
+        {
+          "item": "mug",
+          "count": 141
+        },
+        {
+          "item": "black",
+          "count": 72
+        },
+        {
+          "item": "white",
+          "count": 69
+        },
+        {
+          "item": "down",
+          "count": 59
+        },
+        {
+          "item": "open",
+          "count": 24
+        },
+        {
+          "item": "right",
+          "count": 22
+        },
+        {
+          "item": "up",
+          "count": 17
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "left",
+          "score": 0.2299279360700795
+        },
+        {
+          "item": "turn",
+          "score": 0.14389529773922194
+        },
+        {
+          "item": "faucet",
+          "score": 0.14389529773922194
+        },
+        {
+          "item": "drawer",
+          "score": 0.14145781430943768
+        },
+        {
+          "item": "close",
+          "score": 0.13019098366881984
+        },
+        {
+          "item": "move",
+          "score": 0.10735046021814969
+        },
+        {
+          "item": "mug",
+          "score": 0.10735046021814969
+        },
+        {
+          "item": "black",
+          "score": 0.054817256281608356
+        },
+        {
+          "item": "white",
+          "score": 0.05253320393654134
+        },
+        {
+          "item": "down",
+          "score": 0.04716787505564731
+        },
+        {
+          "item": "open",
+          "score": 0.019186932226026025
+        },
+        {
+          "item": "right",
+          "score": 0.01674971719715811
+        },
+        {
+          "item": "up",
+          "score": 0.012942963288713083
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer",
+          "count": 46
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 42
+        },
+        {
+          "item": "turn faucet left",
+          "count": 24
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 22
+        },
+        {
+          "item": "turn faucet left and open drawer",
+          "count": 7
+        },
+        {
+          "item": "open drawer",
+          "count": 6
+        },
+        {
+          "item": "turn faucet left and move white mug left",
+          "count": 5
+        },
+        {
+          "item": "open drawer and turn faucet left",
+          "count": 5
+        },
+        {
+          "item": "turn faucet left and close drawer and move white mug left",
+          "count": 5
+        },
+        {
+          "item": "close drawer and move black mug left and down and turn faucet left",
+          "count": 4
+        }
+      ]
+    },
+    "code_07": {
+      "usage_count": 39,
+      "usage_probability": 0.012111801242236025,
+      "instruction_entropy": 0.9283326331241116,
+      "dominant_instruction_probability": 0.20512820780277252,
+      "top_words": [
+        {
+          "item": "left",
+          "count": 39
+        },
+        {
+          "item": "move",
+          "count": 37
+        },
+        {
+          "item": "mug",
+          "count": 37
+        },
+        {
+          "item": "turn",
+          "count": 27
+        },
+        {
+          "item": "faucet",
+          "count": 27
+        },
+        {
+          "item": "right",
+          "count": 21
+        },
+        {
+          "item": "white",
+          "count": 20
+        },
+        {
+          "item": "black",
+          "count": 17
+        },
+        {
+          "item": "up",
+          "count": 14
+        },
+        {
+          "item": "down",
+          "count": 9
+        },
+        {
+          "item": "close",
+          "count": 4
+        },
+        {
+          "item": "drawer",
+          "count": 4
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "left",
+          "score": 0.18453536973836354
+        },
+        {
+          "item": "move",
+          "score": 0.17507201744408848
+        },
+        {
+          "item": "mug",
+          "score": 0.17507201744408848
+        },
+        {
+          "item": "turn",
+          "score": 0.12775525597271323
+        },
+        {
+          "item": "faucet",
+          "score": 0.12775525597271323
+        },
+        {
+          "item": "right",
+          "score": 0.09936519908988806
+        },
+        {
+          "item": "white",
+          "score": 0.09463352294275054
+        },
+        {
+          "item": "black",
+          "score": 0.08043849450133796
+        },
+        {
+          "item": "up",
+          "score": 0.06624346605992537
+        },
+        {
+          "item": "down",
+          "score": 0.04471641968497178
+        },
+        {
+          "item": "close",
+          "score": 0.018926704588550107
+        },
+        {
+          "item": "drawer",
+          "score": 0.01803360437230091
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet left",
+          "count": 8
+        },
+        {
+          "item": "turn faucet right",
+          "count": 2
+        },
+        {
+          "item": "move white mug left and move black mug right",
+          "count": 2
+        },
+        {
+          "item": "move black mug right",
+          "count": 2
+        },
+        {
+          "item": "move white mug right and up",
+          "count": 2
+        },
+        {
+          "item": "turn faucet left and move white mug left",
+          "count": 2
+        },
+        {
+          "item": "move white mug right and up and move black mug right and up and turn faucet left",
+          "count": 2
+        },
+        {
+          "item": "move black mug left and down and turn faucet left",
+          "count": 2
+        },
+        {
+          "item": "turn faucet left and move white mug up and left",
+          "count": 1
+        },
+        {
+          "item": "move white mug up and right",
+          "count": 1
+        }
+      ]
+    },
+    "code_08": {
+      "usage_count": 236,
+      "usage_probability": 0.07329192546583851,
+      "instruction_entropy": 0.8938844691677197,
+      "dominant_instruction_probability": 0.07203389704227448,
+      "top_words": [
+        {
+          "item": "move",
+          "count": 250
+        },
+        {
+          "item": "mug",
+          "count": 250
+        },
+        {
+          "item": "left",
+          "count": 178
+        },
+        {
+          "item": "black",
+          "count": 131
+        },
+        {
+          "item": "white",
+          "count": 119
+        },
+        {
+          "item": "right",
+          "count": 115
+        },
+        {
+          "item": "down",
+          "count": 81
+        },
+        {
+          "item": "turn",
+          "count": 70
+        },
+        {
+          "item": "faucet",
+          "count": 70
+        },
+        {
+          "item": "up",
+          "count": 55
+        },
+        {
+          "item": "drawer",
+          "count": 38
+        },
+        {
+          "item": "close",
+          "count": 31
+        },
+        {
+          "item": "open",
+          "count": 7
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "move",
+          "score": 0.21708048273605857
+        },
+        {
+          "item": "mug",
+          "score": 0.21708048273605857
+        },
+        {
+          "item": "left",
+          "score": 0.15456130370807372
+        },
+        {
+          "item": "black",
+          "score": 0.11375017295369469
+        },
+        {
+          "item": "white",
+          "score": 0.10333030978236388
+        },
+        {
+          "item": "right",
+          "score": 0.09985702205858694
+        },
+        {
+          "item": "down",
+          "score": 0.07385421573775985
+        },
+        {
+          "item": "turn",
+          "score": 0.060782535166096406
+        },
+        {
+          "item": "faucet",
+          "score": 0.060782535166096406
+        },
+        {
+          "item": "up",
+          "score": 0.047757706201932884
+        },
+        {
+          "item": "drawer",
+          "score": 0.03143922998812603
+        },
+        {
+          "item": "close",
+          "score": 0.026917979859271263
+        },
+        {
+          "item": "open",
+          "score": 0.006382463088448382
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "move black mug right",
+          "count": 17
+        },
+        {
+          "item": "move white mug left",
+          "count": 14
+        },
+        {
+          "item": "move white mug right",
+          "count": 13
+        },
+        {
+          "item": "move black mug left",
+          "count": 13
+        },
+        {
+          "item": "turn faucet left",
+          "count": 13
+        },
+        {
+          "item": "move black mug up and right",
+          "count": 7
+        },
+        {
+          "item": "move black mug left and down",
+          "count": 7
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 7
+        },
+        {
+          "item": "close drawer",
+          "count": 5
+        },
+        {
+          "item": "move white mug left and down",
+          "count": 5
+        }
+      ]
+    },
+    "code_09": {
+      "usage_count": 1,
+      "usage_probability": 0.00031055900621118014,
+      "instruction_entropy": 0.0,
+      "dominant_instruction_probability": 1.0,
+      "top_words": [
+        {
+          "item": "close",
+          "count": 1
+        },
+        {
+          "item": "drawer",
+          "count": 1
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "close",
+          "score": 0.6056545468336034
+        },
+        {
+          "item": "drawer",
+          "score": 0.5770753399136291
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer",
+          "count": 1
+        }
+      ]
+    },
+    "code_10": {
+      "usage_count": 293,
+      "usage_probability": 0.09099378881987577,
+      "instruction_entropy": 0.8180730082407847,
+      "dominant_instruction_probability": 0.13993173837661743,
+      "top_words": [
+        {
+          "item": "turn",
+          "count": 229
+        },
+        {
+          "item": "faucet",
+          "count": 229
+        },
+        {
+          "item": "right",
+          "count": 204
+        },
+        {
+          "item": "left",
+          "count": 193
+        },
+        {
+          "item": "move",
+          "count": 182
+        },
+        {
+          "item": "mug",
+          "count": 182
+        },
+        {
+          "item": "drawer",
+          "count": 109
+        },
+        {
+          "item": "white",
+          "count": 96
+        },
+        {
+          "item": "close",
+          "count": 90
+        },
+        {
+          "item": "black",
+          "count": 86
+        },
+        {
+          "item": "up",
+          "count": 45
+        },
+        {
+          "item": "down",
+          "count": 41
+        },
+        {
+          "item": "open",
+          "count": 19
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "turn",
+          "score": 0.16269195451600607
+        },
+        {
+          "item": "faucet",
+          "score": 0.16269195451600607
+        },
+        {
+          "item": "right",
+          "score": 0.14493082411032857
+        },
+        {
+          "item": "left",
+          "score": 0.13711592673183046
+        },
+        {
+          "item": "move",
+          "score": 0.12930102935333235
+        },
+        {
+          "item": "mug",
+          "score": 0.12930102935333235
+        },
+        {
+          "item": "drawer",
+          "score": 0.07378441296256373
+        },
+        {
+          "item": "white",
+          "score": 0.06820274075780168
+        },
+        {
+          "item": "close",
+          "score": 0.06394006946043908
+        },
+        {
+          "item": "black",
+          "score": 0.06109828859553067
+        },
+        {
+          "item": "up",
+          "score": 0.03197003473021954
+        },
+        {
+          "item": "down",
+          "score": 0.03058608934594095
+        },
+        {
+          "item": "open",
+          "score": 0.014174041404216539
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet left",
+          "count": 41
+        },
+        {
+          "item": "turn faucet right",
+          "count": 37
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 24
+        },
+        {
+          "item": "close drawer",
+          "count": 15
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 11
+        },
+        {
+          "item": "move black mug right",
+          "count": 9
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 8
+        },
+        {
+          "item": "turn faucet right and move white mug right",
+          "count": 7
+        },
+        {
+          "item": "move white mug left",
+          "count": 5
+        },
+        {
+          "item": "open drawer",
+          "count": 4
+        }
+      ]
+    },
+    "code_11": {
+      "usage_count": 270,
+      "usage_probability": 0.08385093167701864,
+      "instruction_entropy": 0.8518898375710516,
+      "dominant_instruction_probability": 0.1666666716337204,
+      "top_words": [
+        {
+          "item": "left",
+          "count": 274
+        },
+        {
+          "item": "move",
+          "count": 218
+        },
+        {
+          "item": "mug",
+          "count": 218
+        },
+        {
+          "item": "turn",
+          "count": 173
+        },
+        {
+          "item": "faucet",
+          "count": 173
+        },
+        {
+          "item": "black",
+          "count": 115
+        },
+        {
+          "item": "white",
+          "count": 103
+        },
+        {
+          "item": "right",
+          "count": 100
+        },
+        {
+          "item": "drawer",
+          "count": 97
+        },
+        {
+          "item": "close",
+          "count": 81
+        },
+        {
+          "item": "down",
+          "count": 71
+        },
+        {
+          "item": "up",
+          "count": 45
+        },
+        {
+          "item": "open",
+          "count": 16
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "left",
+          "score": 0.1970894843615289
+        },
+        {
+          "item": "move",
+          "score": 0.1568084218642821
+        },
+        {
+          "item": "mug",
+          "score": 0.1568084218642821
+        },
+        {
+          "item": "turn",
+          "score": 0.12443971092899452
+        },
+        {
+          "item": "faucet",
+          "score": 0.12443971092899452
+        },
+        {
+          "item": "black",
+          "score": 0.08272003905684608
+        },
+        {
+          "item": "white",
+          "score": 0.07408838280743606
+        },
+        {
+          "item": "right",
+          "score": 0.07193046874508353
+        },
+        {
+          "item": "drawer",
+          "score": 0.06648017573826843
+        },
+        {
+          "item": "close",
+          "score": 0.05826367968351767
+        },
+        {
+          "item": "down",
+          "score": 0.0536266590257355
+        },
+        {
+          "item": "up",
+          "score": 0.03236871093528759
+        },
+        {
+          "item": "open",
+          "score": 0.012084880907207999
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet left",
+          "count": 45
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 17
+        },
+        {
+          "item": "close drawer",
+          "count": 17
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 15
+        },
+        {
+          "item": "move white mug left",
+          "count": 8
+        },
+        {
+          "item": "turn faucet left and move black mug left",
+          "count": 6
+        },
+        {
+          "item": "open drawer and turn faucet left",
+          "count": 6
+        },
+        {
+          "item": "move black mug left and down and turn faucet left",
+          "count": 6
+        },
+        {
+          "item": "turn faucet right",
+          "count": 5
+        },
+        {
+          "item": "move white mug right",
+          "count": 4
+        }
+      ]
+    },
+    "code_12": {
+      "usage_count": 60,
+      "usage_probability": 0.018633540372670808,
+      "instruction_entropy": 0.8905463452335901,
+      "dominant_instruction_probability": 0.23333333432674408,
+      "top_words": [
+        {
+          "item": "move",
+          "count": 56
+        },
+        {
+          "item": "mug",
+          "count": 56
+        },
+        {
+          "item": "right",
+          "count": 54
+        },
+        {
+          "item": "black",
+          "count": 30
+        },
+        {
+          "item": "turn",
+          "count": 27
+        },
+        {
+          "item": "faucet",
+          "count": 27
+        },
+        {
+          "item": "white",
+          "count": 26
+        },
+        {
+          "item": "left",
+          "count": 24
+        },
+        {
+          "item": "up",
+          "count": 20
+        },
+        {
+          "item": "down",
+          "count": 13
+        },
+        {
+          "item": "drawer",
+          "count": 6
+        },
+        {
+          "item": "close",
+          "count": 5
+        },
+        {
+          "item": "open",
+          "count": 1
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "move",
+          "score": 0.19661828766772052
+        },
+        {
+          "item": "mug",
+          "score": 0.19661828766772052
+        },
+        {
+          "item": "right",
+          "score": 0.18959620596530197
+        },
+        {
+          "item": "black",
+          "score": 0.10533122553627886
+        },
+        {
+          "item": "turn",
+          "score": 0.09479810298265098
+        },
+        {
+          "item": "faucet",
+          "score": 0.09479810298265098
+        },
+        {
+          "item": "white",
+          "score": 0.09128706213144168
+        },
+        {
+          "item": "left",
+          "score": 0.08426498042902308
+        },
+        {
+          "item": "up",
+          "score": 0.07022081702418591
+        },
+        {
+          "item": "down",
+          "score": 0.04792793710518071
+        },
+        {
+          "item": "drawer",
+          "score": 0.020072185736126232
+        },
+        {
+          "item": "close",
+          "score": 0.017555204256046477
+        },
+        {
+          "item": "open",
+          "score": 0.003686764392706208
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet right",
+          "count": 14
+        },
+        {
+          "item": "move black mug left",
+          "count": 4
+        },
+        {
+          "item": "move white mug left",
+          "count": 3
+        },
+        {
+          "item": "move black mug down and right and move white mug right and up",
+          "count": 2
+        },
+        {
+          "item": "move white mug right",
+          "count": 2
+        },
+        {
+          "item": "move black mug right and up",
+          "count": 2
+        },
+        {
+          "item": "move white mug right and up and turn faucet right and move black mug right",
+          "count": 2
+        },
+        {
+          "item": "move black mug right and down",
+          "count": 2
+        },
+        {
+          "item": "move black mug right and move white mug right",
+          "count": 1
+        },
+        {
+          "item": "move black mug up and right and move white mug right",
+          "count": 1
+        }
+      ]
+    },
+    "code_13": {
+      "usage_count": 364,
+      "usage_probability": 0.11304347826086956,
+      "instruction_entropy": 0.6780761836823843,
+      "dominant_instruction_probability": 0.19505494832992554,
+      "top_words": [
+        {
+          "item": "drawer",
+          "count": 290
+        },
+        {
+          "item": "left",
+          "count": 274
+        },
+        {
+          "item": "turn",
+          "count": 250
+        },
+        {
+          "item": "faucet",
+          "count": 250
+        },
+        {
+          "item": "close",
+          "count": 235
+        },
+        {
+          "item": "move",
+          "count": 92
+        },
+        {
+          "item": "mug",
+          "count": 92
+        },
+        {
+          "item": "right",
+          "count": 63
+        },
+        {
+          "item": "open",
+          "count": 55
+        },
+        {
+          "item": "black",
+          "count": 50
+        },
+        {
+          "item": "white",
+          "count": 42
+        },
+        {
+          "item": "down",
+          "count": 28
+        },
+        {
+          "item": "up",
+          "count": 20
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "drawer",
+          "score": 0.1922479593049425
+        },
+        {
+          "item": "left",
+          "score": 0.19063681313315028
+        },
+        {
+          "item": "turn",
+          "score": 0.17393869811418822
+        },
+        {
+          "item": "faucet",
+          "score": 0.17393869811418822
+        },
+        {
+          "item": "close",
+          "score": 0.16350237622733693
+        },
+        {
+          "item": "move",
+          "score": 0.06400944090602127
+        },
+        {
+          "item": "mug",
+          "score": 0.06400944090602127
+        },
+        {
+          "item": "right",
+          "score": 0.043832551924775434
+        },
+        {
+          "item": "open",
+          "score": 0.04018170841562337
+        },
+        {
+          "item": "black",
+          "score": 0.03478773962283765
+        },
+        {
+          "item": "white",
+          "score": 0.029221701283183625
+        },
+        {
+          "item": "down",
+          "score": 0.02045614246613554
+        },
+        {
+          "item": "up",
+          "score": 0.013915095849135058
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer",
+          "count": 71
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 70
+        },
+        {
+          "item": "turn faucet left",
+          "count": 43
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 40
+        },
+        {
+          "item": "open drawer",
+          "count": 30
+        },
+        {
+          "item": "open drawer and turn faucet left",
+          "count": 11
+        },
+        {
+          "item": "turn faucet left and open drawer",
+          "count": 10
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 9
+        },
+        {
+          "item": "turn faucet left and move black mug left",
+          "count": 6
+        },
+        {
+          "item": "turn faucet right",
+          "count": 5
+        }
+      ]
+    },
+    "code_14": {
+      "usage_count": 248,
+      "usage_probability": 0.07701863354037267,
+      "instruction_entropy": 0.7384813382380958,
+      "dominant_instruction_probability": 0.2782258093357086,
+      "top_words": [
+        {
+          "item": "right",
+          "count": 246
+        },
+        {
+          "item": "turn",
+          "count": 180
+        },
+        {
+          "item": "faucet",
+          "count": 180
+        },
+        {
+          "item": "move",
+          "count": 107
+        },
+        {
+          "item": "mug",
+          "count": 107
+        },
+        {
+          "item": "drawer",
+          "count": 103
+        },
+        {
+          "item": "close",
+          "count": 80
+        },
+        {
+          "item": "black",
+          "count": 62
+        },
+        {
+          "item": "white",
+          "count": 45
+        },
+        {
+          "item": "left",
+          "count": 31
+        },
+        {
+          "item": "up",
+          "count": 27
+        },
+        {
+          "item": "open",
+          "count": 23
+        },
+        {
+          "item": "down",
+          "count": 20
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "right",
+          "score": 0.24606278863925093
+        },
+        {
+          "item": "turn",
+          "score": 0.18004594290676895
+        },
+        {
+          "item": "faucet",
+          "score": 0.18004594290676895
+        },
+        {
+          "item": "move",
+          "score": 0.10702731050569045
+        },
+        {
+          "item": "mug",
+          "score": 0.10702731050569045
+        },
+        {
+          "item": "drawer",
+          "score": 0.09816475641800793
+        },
+        {
+          "item": "close",
+          "score": 0.0800204190696751
+        },
+        {
+          "item": "black",
+          "score": 0.0620158247789982
+        },
+        {
+          "item": "white",
+          "score": 0.04501148572669224
+        },
+        {
+          "item": "left",
+          "score": 0.0310079123894991
+        },
+        {
+          "item": "up",
+          "score": 0.027006891436015347
+        },
+        {
+          "item": "open",
+          "score": 0.024157287742463885
+        },
+        {
+          "item": "down",
+          "score": 0.021006337167359897
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet right",
+          "count": 69
+        },
+        {
+          "item": "close drawer",
+          "count": 35
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 20
+        },
+        {
+          "item": "open drawer",
+          "count": 12
+        },
+        {
+          "item": "close drawer and turn faucet right",
+          "count": 9
+        },
+        {
+          "item": "turn faucet right and move black mug right",
+          "count": 8
+        },
+        {
+          "item": "turn faucet right and open drawer",
+          "count": 7
+        },
+        {
+          "item": "turn faucet left",
+          "count": 7
+        },
+        {
+          "item": "turn faucet right and move white mug right",
+          "count": 6
+        },
+        {
+          "item": "move black mug right",
+          "count": 4
+        }
+      ]
+    },
+    "code_15": {
+      "usage_count": 70,
+      "usage_probability": 0.021739130434782608,
+      "instruction_entropy": 0.969061797032515,
+      "dominant_instruction_probability": 0.05714285746216774,
+      "top_words": [
+        {
+          "item": "left",
+          "count": 105
+        },
+        {
+          "item": "move",
+          "count": 81
+        },
+        {
+          "item": "mug",
+          "count": 81
+        },
+        {
+          "item": "turn",
+          "count": 46
+        },
+        {
+          "item": "faucet",
+          "count": 46
+        },
+        {
+          "item": "black",
+          "count": 43
+        },
+        {
+          "item": "white",
+          "count": 38
+        },
+        {
+          "item": "down",
+          "count": 31
+        },
+        {
+          "item": "drawer",
+          "count": 30
+        },
+        {
+          "item": "close",
+          "count": 27
+        },
+        {
+          "item": "right",
+          "count": 20
+        },
+        {
+          "item": "up",
+          "count": 10
+        },
+        {
+          "item": "open",
+          "count": 3
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "left",
+          "score": 0.22671560576658953
+        },
+        {
+          "item": "move",
+          "score": 0.17489489587708335
+        },
+        {
+          "item": "mug",
+          "score": 0.17489489587708335
+        },
+        {
+          "item": "turn",
+          "score": 0.09932302728822018
+        },
+        {
+          "item": "faucet",
+          "score": 0.09932302728822018
+        },
+        {
+          "item": "black",
+          "score": 0.0928454385520319
+        },
+        {
+          "item": "white",
+          "score": 0.08204945732505144
+        },
+        {
+          "item": "down",
+          "score": 0.07028510727271461
+        },
+        {
+          "item": "drawer",
+          "score": 0.06171928769129723
+        },
+        {
+          "item": "close",
+          "score": 0.058298298625694446
+        },
+        {
+          "item": "right",
+          "score": 0.04318392490792181
+        },
+        {
+          "item": "up",
+          "score": 0.021591962453960906
+        },
+        {
+          "item": "open",
+          "score": 0.006801784574778833
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 4
+        },
+        {
+          "item": "turn faucet left",
+          "count": 4
+        },
+        {
+          "item": "move white mug left and move black mug right",
+          "count": 3
+        },
+        {
+          "item": "move black mug left and down and turn faucet left and move white mug left",
+          "count": 3
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 3
+        },
+        {
+          "item": "turn faucet left and move black mug left and close drawer and move white mug left and down",
+          "count": 2
+        },
+        {
+          "item": "close drawer and move black mug down and left",
+          "count": 2
+        },
+        {
+          "item": "move white mug right",
+          "count": 2
+        },
+        {
+          "item": "move black mug left and down and turn faucet left",
+          "count": 2
+        },
+        {
+          "item": "move black mug up and right and turn faucet left",
+          "count": 2
+        }
+      ]
+    },
+    "code_16": {
+      "usage_count": 223,
+      "usage_probability": 0.06925465838509316,
+      "instruction_entropy": 0.9053472020495568,
+      "dominant_instruction_probability": 0.07174888253211975,
+      "top_words": [
+        {
+          "item": "move",
+          "count": 233
+        },
+        {
+          "item": "mug",
+          "count": 233
+        },
+        {
+          "item": "left",
+          "count": 177
+        },
+        {
+          "item": "black",
+          "count": 120
+        },
+        {
+          "item": "white",
+          "count": 113
+        },
+        {
+          "item": "right",
+          "count": 110
+        },
+        {
+          "item": "turn",
+          "count": 80
+        },
+        {
+          "item": "faucet",
+          "count": 80
+        },
+        {
+          "item": "up",
+          "count": 73
+        },
+        {
+          "item": "down",
+          "count": 60
+        },
+        {
+          "item": "drawer",
+          "count": 30
+        },
+        {
+          "item": "close",
+          "count": 25
+        },
+        {
+          "item": "open",
+          "count": 5
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "move",
+          "score": 0.21078044721766928
+        },
+        {
+          "item": "mug",
+          "score": 0.21078044721766928
+        },
+        {
+          "item": "left",
+          "score": 0.16012076891642688
+        },
+        {
+          "item": "black",
+          "score": 0.1085564535026623
+        },
+        {
+          "item": "white",
+          "score": 0.10222399371500701
+        },
+        {
+          "item": "right",
+          "score": 0.09951008237744044
+        },
+        {
+          "item": "turn",
+          "score": 0.07237096900177487
+        },
+        {
+          "item": "faucet",
+          "score": 0.07237096900177487
+        },
+        {
+          "item": "up",
+          "score": 0.06603850921411956
+        },
+        {
+          "item": "down",
+          "score": 0.05699478934206013
+        },
+        {
+          "item": "drawer",
+          "score": 0.025858491706361276
+        },
+        {
+          "item": "close",
+          "score": 0.022615927813054645
+        },
+        {
+          "item": "open",
+          "score": 0.004749565778505011
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet left",
+          "count": 16
+        },
+        {
+          "item": "move black mug left",
+          "count": 12
+        },
+        {
+          "item": "move black mug right",
+          "count": 12
+        },
+        {
+          "item": "move white mug left",
+          "count": 11
+        },
+        {
+          "item": "move white mug up and right",
+          "count": 10
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 8
+        },
+        {
+          "item": "close drawer",
+          "count": 7
+        },
+        {
+          "item": "move white mug right",
+          "count": 7
+        },
+        {
+          "item": "move black mug up and right",
+          "count": 6
+        },
+        {
+          "item": "move white mug left and down",
+          "count": 6
+        }
+      ]
+    },
+    "code_17": {
+      "usage_count": 3,
+      "usage_probability": 0.0009316770186335404,
+      "instruction_entropy": 0.9999999999999998,
+      "dominant_instruction_probability": 0.3333333432674408,
+      "top_words": [
+        {
+          "item": "move",
+          "count": 2
+        },
+        {
+          "item": "mug",
+          "count": 2
+        },
+        {
+          "item": "left",
+          "count": 2
+        },
+        {
+          "item": "white",
+          "count": 1
+        },
+        {
+          "item": "right",
+          "count": 1
+        },
+        {
+          "item": "up",
+          "count": 1
+        },
+        {
+          "item": "open",
+          "count": 1
+        },
+        {
+          "item": "drawer",
+          "count": 1
+        },
+        {
+          "item": "black",
+          "count": 1
+        },
+        {
+          "item": "turn",
+          "count": 1
+        },
+        {
+          "item": "faucet",
+          "count": 1
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "move",
+          "score": 0.1730441562381724
+        },
+        {
+          "item": "mug",
+          "score": 0.1730441562381724
+        },
+        {
+          "item": "left",
+          "score": 0.1730441562381724
+        },
+        {
+          "item": "open",
+          "score": 0.09085240824883156
+        },
+        {
+          "item": "white",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "right",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "up",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "black",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "turn",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "faucet",
+          "score": 0.0865220781190862
+        },
+        {
+          "item": "drawer",
+          "score": 0.08243933427337559
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "move white mug right and up",
+          "count": 1
+        },
+        {
+          "item": "open drawer",
+          "count": 1
+        },
+        {
+          "item": "move black mug left and turn faucet left",
+          "count": 1
+        }
+      ]
+    },
+    "code_18": {
+      "usage_count": 247,
+      "usage_probability": 0.0767080745341615,
+      "instruction_entropy": 0.6391145829211027,
+      "dominant_instruction_probability": 0.4170040488243103,
+      "top_words": [
+        {
+          "item": "drawer",
+          "count": 199
+        },
+        {
+          "item": "close",
+          "count": 155
+        },
+        {
+          "item": "turn",
+          "count": 100
+        },
+        {
+          "item": "faucet",
+          "count": 100
+        },
+        {
+          "item": "right",
+          "count": 88
+        },
+        {
+          "item": "left",
+          "count": 50
+        },
+        {
+          "item": "open",
+          "count": 44
+        },
+        {
+          "item": "move",
+          "count": 43
+        },
+        {
+          "item": "mug",
+          "count": 43
+        },
+        {
+          "item": "black",
+          "count": 26
+        },
+        {
+          "item": "white",
+          "count": 17
+        },
+        {
+          "item": "down",
+          "count": 10
+        },
+        {
+          "item": "up",
+          "count": 8
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "drawer",
+          "score": 0.26010870360772864
+        },
+        {
+          "item": "close",
+          "score": 0.21263070160636133
+        },
+        {
+          "item": "turn",
+          "score": 0.1371810978105557
+        },
+        {
+          "item": "faucet",
+          "score": 0.1371810978105557
+        },
+        {
+          "item": "right",
+          "score": 0.12071936607328902
+        },
+        {
+          "item": "left",
+          "score": 0.06859054890527785
+        },
+        {
+          "item": "open",
+          "score": 0.06338061549408862
+        },
+        {
+          "item": "move",
+          "score": 0.058987872058538955
+        },
+        {
+          "item": "mug",
+          "score": 0.058987872058538955
+        },
+        {
+          "item": "black",
+          "score": 0.03566708543074448
+        },
+        {
+          "item": "white",
+          "score": 0.02332078662779447
+        },
+        {
+          "item": "down",
+          "score": 0.014404685339565593
+        },
+        {
+          "item": "up",
+          "score": 0.010974487824844456
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "close drawer",
+          "count": 103
+        },
+        {
+          "item": "open drawer",
+          "count": 32
+        },
+        {
+          "item": "turn faucet right",
+          "count": 21
+        },
+        {
+          "item": "turn faucet right and close drawer",
+          "count": 14
+        },
+        {
+          "item": "turn faucet left",
+          "count": 13
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 8
+        },
+        {
+          "item": "turn faucet left and close drawer",
+          "count": 6
+        },
+        {
+          "item": "move black mug right and close drawer",
+          "count": 6
+        },
+        {
+          "item": "turn faucet right and open drawer",
+          "count": 4
+        },
+        {
+          "item": "open drawer and turn faucet right",
+          "count": 4
+        }
+      ]
+    },
+    "code_19": {
+      "usage_count": 189,
+      "usage_probability": 0.058695652173913045,
+      "instruction_entropy": 0.8657161652513502,
+      "dominant_instruction_probability": 0.1269841343164444,
+      "top_words": [
+        {
+          "item": "move",
+          "count": 157
+        },
+        {
+          "item": "mug",
+          "count": 157
+        },
+        {
+          "item": "right",
+          "count": 118
+        },
+        {
+          "item": "left",
+          "count": 115
+        },
+        {
+          "item": "turn",
+          "count": 85
+        },
+        {
+          "item": "faucet",
+          "count": 85
+        },
+        {
+          "item": "black",
+          "count": 83
+        },
+        {
+          "item": "white",
+          "count": 74
+        },
+        {
+          "item": "up",
+          "count": 62
+        },
+        {
+          "item": "down",
+          "count": 42
+        },
+        {
+          "item": "drawer",
+          "count": 23
+        },
+        {
+          "item": "close",
+          "count": 18
+        },
+        {
+          "item": "open",
+          "count": 5
+        }
+      ],
+      "top_exclusive_words": [
+        {
+          "item": "move",
+          "score": 0.18571828877514793
+        },
+        {
+          "item": "mug",
+          "score": 0.18571828877514793
+        },
+        {
+          "item": "right",
+          "score": 0.13958444634055703
+        },
+        {
+          "item": "left",
+          "score": 0.1360356892302039
+        },
+        {
+          "item": "turn",
+          "score": 0.10054811812667244
+        },
+        {
+          "item": "faucet",
+          "score": 0.10054811812667244
+        },
+        {
+          "item": "black",
+          "score": 0.09818228005310368
+        },
+        {
+          "item": "white",
+          "score": 0.08753600872204424
+        },
+        {
+          "item": "up",
+          "score": 0.07334098028063167
+        },
+        {
+          "item": "down",
+          "score": 0.05216915629913375
+        },
+        {
+          "item": "drawer",
+          "score": 0.025923306285182558
+        },
+        {
+          "item": "close",
+          "score": 0.02129254266211887
+        },
+        {
+          "item": "open",
+          "score": 0.00621061384513497
+        }
+      ],
+      "top_instructions": [
+        {
+          "item": "turn faucet right",
+          "count": 24
+        },
+        {
+          "item": "turn faucet left",
+          "count": 21
+        },
+        {
+          "item": "move black mug left",
+          "count": 12
+        },
+        {
+          "item": "move white mug left",
+          "count": 10
+        },
+        {
+          "item": "move white mug right and up",
+          "count": 8
+        },
+        {
+          "item": "move white mug up and right",
+          "count": 7
+        },
+        {
+          "item": "move black mug up and right",
+          "count": 6
+        },
+        {
+          "item": "move black mug right and up",
+          "count": 6
+        },
+        {
+          "item": "move black mug left and down",
+          "count": 5
+        },
+        {
+          "item": "close drawer and turn faucet left",
+          "count": 5
+        }
+      ]
+    }
+  },
+  "semantic_artifacts": {
+    "analysis_dir": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis",
+    "raw_wordcloud_dir": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw",
+    "discriminative_wordcloud_dir": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative",
+    "usage_heatmap_dir": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps",
+    "files": {
+      "code_usage_bar": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/code_usage_bar.png",
+      "code_word_usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/code_word_usage_heatmap.png",
+      "code_instruction_usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/code_instruction_usage_heatmap.png",
+      "code_similarity_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/code_similarity_heatmap.png"
+    },
+    "per_code_files": {
+      "code_00": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_00.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_00.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_00.png"
+      },
+      "code_01": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_01.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_01.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_01.png"
+      },
+      "code_02": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_02.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_02.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_02.png"
+      },
+      "code_03": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_03.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_03.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_03.png"
+      },
+      "code_04": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_04.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_04.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_04.png"
+      },
+      "code_05": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_05.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_05.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_05.png"
+      },
+      "code_06": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_06.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_06.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_06.png"
+      },
+      "code_07": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_07.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_07.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_07.png"
+      },
+      "code_08": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_08.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_08.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_08.png"
+      },
+      "code_09": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_09.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_09.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_09.png"
+      },
+      "code_10": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_10.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_10.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_10.png"
+      },
+      "code_11": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_11.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_11.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_11.png"
+      },
+      "code_12": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_12.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_12.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_12.png"
+      },
+      "code_13": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_13.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_13.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_13.png"
+      },
+      "code_14": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_14.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_14.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_14.png"
+      },
+      "code_15": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_15.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_15.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_15.png"
+      },
+      "code_16": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_16.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_16.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_16.png"
+      },
+      "code_17": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_17.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_17.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_17.png"
+      },
+      "code_18": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_18.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_18.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_18.png"
+      },
+      "code_19": {
+        "raw_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_raw/code_19.png",
+        "discriminative_wordcloud": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/wordclouds_discriminative/code_19.png",
+        "usage_heatmap": "/home/lsy/LADS/VQ_experience/run_softvq/lorel_state_newpath_softvq_lite_sep_c000_s005_m040/20260405-233415/analysis/usage_heatmaps/code_19.png"
+      }
+    }
+  }
+}
